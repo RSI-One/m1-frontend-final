@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import AppShell from "../components/AppShell";
 import Hero from "../components/Hero";
-import Wizard from "../components/Wizard";
 import FeaturedSection from "../components/FeaturedSection";
 import VerifiedSection from "../components/VerifiedSection";
 import ActiveListingsSection from "../components/ActiveListingsSection";
@@ -11,38 +9,29 @@ import TrendingSection from "../components/TrendingSection";
 import { useSite } from "../lib/site-context";
 
 export default function Page() {
-  const [started, setStarted] = useState(false);
   const { showAllListings } = useSite();
 
   return (
     <AppShell>
-      {({ openAssetFromSf, openAssetFromJet, openCompareModal, openNewListing, refreshKey }) => (
+      {({ openAssetPageFromSf, openAssetPageFromJet, openCompareModal, openNewListing, refreshKey }) => (
         <>
           <section className="engine-section" id="workspace">
-            <div className={`engine-shell ${!started ? "engine-shell-hero" : ""}`}>
-              {!started ? (
-                <Hero onStart={() => setStarted(true)} />
-              ) : (
-                <Wizard
-                  onBack={() => setStarted(false)}
-                  onOpenAsset={openAssetFromSf}
-                  onOpenCompare={openCompareModal}
-                />
-              )}
+            <div className="engine-shell engine-shell-hero">
+              <Hero />
             </div>
           </section>
 
-          <FeaturedSection onOpenAsset={openAssetFromJet} />
-          <VerifiedSection onOpenAsset={openAssetFromJet} />
+          <FeaturedSection onOpenAsset={openAssetPageFromJet} />
+          <VerifiedSection onOpenAsset={openAssetPageFromJet} />
 
           {showAllListings ? (
             <>
               <ActiveListingsSection
-                onOpenAsset={openAssetFromJet}
+                onOpenAsset={openAssetPageFromJet}
                 onOpenNewListing={openNewListing}
                 refreshTrigger={refreshKey}
               />
-              <TrendingSection onOpenAsset={openAssetFromJet} />
+              <TrendingSection onOpenAsset={openAssetPageFromJet} />
             </>
           ) : null}
 

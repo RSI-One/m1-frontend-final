@@ -5,8 +5,8 @@ import { Paperclip, CalendarDays, Send, CheckCircle2, Clock, ShieldCheck } from 
 import type { LoiRecord } from "./types";
 
 const APPROVAL_TONE: Record<string, string> = {
-  Pending: "text-gold-bright bg-gold/10 border-gold/30",
-  Approved: "text-champagne bg-champagne/10 border-champagne/30",
+  Pending: "text-accent-blue-strong bg-accent-blue/10 border-accent-blue/30",
+  Approved: "text-accent-blue-strong bg-accent-blue-strong/10 border-accent-blue-strong/30",
 };
 
 type LoiFormProps = {
@@ -38,9 +38,9 @@ export default function LoiForm({ loiRecord, onSubmit, onSimulateApproval, submi
 
   if (loiRecord) {
     return (
-      <div className="mt-3.5 rounded-lg border border-champagne/20 bg-champagne/[0.04] px-3.5 py-3 space-y-2.5">
+      <div className="mt-3.5 rounded-lg border border-accent-blue-strong/20 bg-accent-blue-strong/[0.04] px-3.5 py-3 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-champagne">
+          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-accent-blue-strong">
             <CheckCircle2 size={13} />
             Letter of Intent submitted
           </span>
@@ -92,7 +92,7 @@ export default function LoiForm({ loiRecord, onSubmit, onSimulateApproval, submi
         {loiRecord.approvalStatus === "Pending" && onSimulateApproval && (
           <button
             onClick={onSimulateApproval}
-            className="text-[9.5px] font-mono uppercase tracking-wider text-silver-dim underline decoration-dotted underline-offset-2 hover:text-champagne"
+            className="text-[9.5px] font-mono uppercase tracking-wider text-silver-dim underline decoration-dotted underline-offset-2 hover:text-accent-blue-strong"
           >
             Demo: simulate Partner approval
           </button>
@@ -105,7 +105,7 @@ export default function LoiForm({ loiRecord, onSubmit, onSimulateApproval, submi
     <form onSubmit={handleSubmit} className="mt-3.5 rounded-lg border border-white/10 bg-white/[0.02] px-3.5 py-3.5 space-y-3">
       <p className="font-mono text-[9px] uppercase tracking-widest text-silver-dim">Submit your Letter of Intent</p>
 
-      <label className="flex items-center gap-2 rounded-md border border-dashed border-white/15 bg-white/[0.02] px-3 py-2.5 cursor-pointer transition hover:border-champagne/40">
+      <label className="flex items-center gap-2 rounded-md border border-dashed border-white/15 bg-white/[0.02] px-3 py-2.5 cursor-pointer transition hover:border-accent-blue-strong/40">
         <Paperclip size={13} className="shrink-0 text-silver-dim" />
         <span className="truncate text-[11px] font-body text-silver">
           {fileName || "Attach the LOI document (PDF, DOCX)"}
@@ -122,7 +122,7 @@ export default function LoiForm({ loiRecord, onSubmit, onSimulateApproval, submi
           type="date"
           value={keyDate}
           onChange={(e) => setKeyDate(e.target.value)}
-          className="w-full rounded-md border border-white/10 bg-bg/40 px-2.5 py-1.5 text-[11px] text-silver outline-none transition focus:border-champagne/40"
+          className="w-full rounded-md border border-white/10 bg-bg/40 px-2.5 py-1.5 text-[11px] text-silver outline-none transition focus:border-accent-blue-strong/40"
         />
       </div>
 
@@ -135,14 +135,14 @@ export default function LoiForm({ loiRecord, onSubmit, onSimulateApproval, submi
           onChange={(e) => setNotes(e.target.value)}
           rows={3}
           placeholder="Summarize the coordinated meeting, agreed terms, and anything the Partner should know before reviewing this LOI..."
-          className="w-full resize-none rounded-md border border-white/10 bg-bg/40 px-2.5 py-2 text-[11px] leading-relaxed text-silver outline-none transition focus:border-champagne/40 placeholder:text-silver-dim/50"
+          className="w-full resize-none rounded-md border border-white/10 bg-bg/40 px-2.5 py-2 text-[11px] leading-relaxed text-silver outline-none transition focus:border-accent-blue-strong/40 placeholder:text-silver-dim/50"
         />
       </div>
 
       <button
         type="submit"
         disabled={!notes.trim() && !fileName}
-        className="flex w-full items-center justify-center gap-1.5 rounded-md bg-champagne px-4 py-2 text-[10.5px] font-semibold uppercase tracking-wide text-bg transition hover:bg-white disabled:cursor-not-allowed disabled:bg-panel-2 disabled:text-silver-dim"
+        className="flex w-full items-center justify-center gap-1.5 rounded-md bg-accent-blue-strong px-4 py-2 text-[10.5px] font-semibold uppercase tracking-wide text-bg transition hover:bg-white disabled:cursor-not-allowed disabled:bg-panel-2 disabled:text-silver-dim"
       >
         <Send size={12} />
         Submit &amp; notify Partner

@@ -102,9 +102,11 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       if (saved === "light" || saved === "dark") {
         setThemeState(saved);
         document.documentElement.classList.toggle("light", saved === "light");
+        document.documentElement.classList.toggle("dark", saved === "dark");
         document.documentElement.setAttribute("data-theme", saved);
       } else {
         document.documentElement.classList.remove("light");
+        document.documentElement.classList.add("dark");
         document.documentElement.setAttribute("data-theme", "dark");
       }
     } catch {
@@ -116,11 +118,12 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
     setThemeState(nextTheme);
     try {
       localStorage.setItem("m1_theme", nextTheme);
-      document.documentElement.classList.toggle("light", nextTheme === "light");
-      document.documentElement.setAttribute("data-theme", nextTheme);
     } catch {
       // ignore
     }
+    document.documentElement.classList.toggle("light", nextTheme === "light");
+    document.documentElement.classList.toggle("dark", nextTheme === "dark");
+    document.documentElement.setAttribute("data-theme", nextTheme);
   }, []);
 
   const toggleTheme = useCallback(() => {
@@ -128,11 +131,12 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       const next = prev === "light" ? "dark" : "light";
       try {
         localStorage.setItem("m1_theme", next);
-        document.documentElement.classList.toggle("light", next === "light");
-        document.documentElement.setAttribute("data-theme", next);
       } catch {
         // ignore
       }
+      document.documentElement.classList.toggle("light", next === "light");
+      document.documentElement.classList.toggle("dark", next === "dark");
+      document.documentElement.setAttribute("data-theme", next);
       return next;
     });
   }, []);

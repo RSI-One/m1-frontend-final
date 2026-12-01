@@ -22,7 +22,7 @@ interface AssetCardProps {
   minimal?: boolean;
   /** Force the corner ribbon to show even in minimal mode. */
   showRibbon?: boolean;
-  colorTheme?: "coral" | "pink" | "purple" | "teal" | "caramel";
+  colorTheme?: "coral" | "pink" | "purple" | "teal" | "navy";
   onClick?: () => void;
 }
 
@@ -58,6 +58,15 @@ export default function AssetCard({
     <motion.div
       className={`asset-card ${small ? "sf-card" : ""} ${suggestion ? "suggestion" : ""} ${selected ? "compare-selected" : ""} ${minimal ? "minimal-card" : ""}`}
       onClick={onClick}
+      onKeyDown={(event) => {
+        if (onClick && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          onClick();
+        }
+      }}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-label={onClick ? `View details for ${name}` : undefined}
       whileHover={{ y: -3 }}
       transition={{ duration: 0.2 }}
     >
@@ -89,7 +98,7 @@ export default function AssetCard({
             style={{
               width: "100%",
               height: "100%",
-              background: "linear-gradient(135deg, #1f232b 0%, #12141a 100%)",
+              background: "linear-gradient(135deg, var(--panel-2), var(--bg))",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -99,7 +108,7 @@ export default function AssetCard({
           >
             <span
               style={{
-                color: "rgba(212, 175, 120, 0.7)",
+                color: "var(--silver)",
                 fontSize: "11px",
                 fontWeight: 700,
                 letterSpacing: "0.08em",

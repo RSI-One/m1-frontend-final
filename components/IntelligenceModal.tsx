@@ -60,24 +60,24 @@ export default function IntelligenceModal({ open, onClose }: IntelligenceModalPr
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/75 backdrop-blur-md transition-opacity"
+        className="theme-modal-backdrop fixed inset-0 transition-opacity"
         onClick={onClose}
       />
 
       {/* Modal Dialog */}
       <div
-        className="relative w-full max-w-xl rounded-2xl overflow-hidden text-white transition-all select-none"
+        className="relative w-full max-w-xl rounded-2xl overflow-hidden text-[var(--text)] transition-all select-none"
         style={{
-          background: "linear-gradient(180deg, rgba(20, 24, 33, 0.98) 0%, rgba(10, 12, 17, 0.99) 100%)",
-          border: "1px solid rgba(214, 173, 92, 0.3)",
-          boxShadow: "0 28px 70px rgba(0, 0, 0, 0.8), 0 0 40px rgba(214, 173, 92, 0.12)",
+          background: "var(--bg-raised)",
+          border: "1px solid var(--hairline)",
+          boxShadow: "var(--shadow-card-hover)",
         }}
       >
-        {/* Subtle Golden Ambient Accent Bar */}
+        {/* Subtle blue ambient accent bar */}
         <div
           style={{
             height: "3px",
-            background: "linear-gradient(90deg, transparent 0%, #d6ad5c 50%, transparent 100%)",
+            background: "linear-gradient(90deg, transparent 0%, var(--accent-blue-strong) 50%, transparent 100%)",
             width: "100%",
           }}
         />
@@ -103,7 +103,7 @@ export default function IntelligenceModal({ open, onClose }: IntelligenceModalPr
 
         <div className="p-6 sm:p-8">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#d6ad5c]/10 border border-[#d6ad5c]/35 text-[#d6ad5c] font-mono text-[11px] sm:text-xs uppercase tracking-widest mb-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-blue-strong/10 border border-accent-blue/35 text-accent-blue-strong font-mono text-[11px] sm:text-xs uppercase tracking-widest mb-4">
             <svg
               width="14"
               height="14"
@@ -120,66 +120,66 @@ export default function IntelligenceModal({ open, onClose }: IntelligenceModalPr
 
           {/* Main Title */}
           <h2
-            className="text-2xl sm:text-3xl font-bold tracking-tight text-white mb-1"
+            className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)] mb-1"
             style={{ fontFamily: "var(--font-cinzel, var(--serif, serif))" }}
           >
             M1 Marketplace Version 2.0
           </h2>
-          <div className="text-sm sm:text-base font-mono font-bold tracking-[0.2em] uppercase text-[#d6ad5c] mb-3">
+          <div className="text-sm sm:text-base font-mono font-bold tracking-[0.2em] uppercase text-accent-blue-strong mb-3">
             Coming Soon
           </div>
 
           {/* Subtitle */}
-          <p className="text-zinc-300 text-sm sm:text-[14.5px] leading-relaxed mb-6 font-sans">
+          <p className="text-[var(--text-dim)] text-sm sm:text-[14.5px] leading-relaxed mb-6 font-sans">
             We are engineering the next phase of the M1 platform: an autonomous operating intelligence designed to redefine high-value aircraft acquisition, predictive fleet telemetry, and automated transaction settlement.
           </p>
 
           {/* Feature Highlights Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
             <div
-              className="p-3.5 rounded-xl border border-white/10"
-              style={{ background: "rgba(255, 255, 255, 0.03)" }}
+              className="p-3.5 rounded-xl border border-[var(--hairline)]"
+              style={{ background: "var(--panel)" }}
             >
-              <div className="text-xs font-mono font-bold text-[#d6ad5c] uppercase mb-1">
+              <div className="text-xs font-mono font-bold text-accent-blue-strong uppercase mb-1">
                 ✦ Autonomous Valuation
               </div>
-              <p className="text-zinc-400 text-xs leading-normal m-0">
+              <p className="text-[var(--text-dim)] text-xs leading-normal m-0">
                 Live algorithmic asset pricing, engine wear modeling, and market-clearing appraisals.
               </p>
             </div>
 
             <div
-              className="p-3.5 rounded-xl border border-white/10"
-              style={{ background: "rgba(255, 255, 255, 0.03)" }}
+              className="p-3.5 rounded-xl border border-[var(--hairline)]"
+              style={{ background: "var(--panel)" }}
             >
-              <div className="text-xs font-mono font-bold text-[#d6ad5c] uppercase mb-1">
+              <div className="text-xs font-mono font-bold text-accent-blue-strong uppercase mb-1">
                 ✦ Predictive Telemetry
               </div>
-              <p className="text-zinc-400 text-xs leading-normal m-0">
+              <p className="text-[var(--text-dim)] text-xs leading-normal m-0">
                 Logbook verification, engine cycle fatigue forecasting, and live operational intelligence.
               </p>
             </div>
 
             <div
-              className="p-3.5 rounded-xl border border-white/10"
-              style={{ background: "rgba(255, 255, 255, 0.03)" }}
+              className="p-3.5 rounded-xl border border-[var(--hairline)]"
+              style={{ background: "var(--panel)" }}
             >
-              <div className="text-xs font-mono font-bold text-[#d6ad5c] uppercase mb-1">
+              <div className="text-xs font-mono font-bold text-accent-blue-strong uppercase mb-1">
                 ✦ Smart Deal Concierge
               </div>
-              <p className="text-zinc-400 text-xs leading-normal m-0">
+              <p className="text-[var(--text-dim)] text-xs leading-normal m-0">
                 Autonomous buyer-seller matchmaking, term sheet synthesis, and bilateral negotiation agents.
               </p>
             </div>
 
             <div
-              className="p-3.5 rounded-xl border border-white/10"
-              style={{ background: "rgba(255, 255, 255, 0.03)" }}
+              className="p-3.5 rounded-xl border border-[var(--hairline)]"
+              style={{ background: "var(--panel)" }}
             >
-              <div className="text-xs font-mono font-bold text-[#d6ad5c] uppercase mb-1">
+              <div className="text-xs font-mono font-bold text-accent-blue-strong uppercase mb-1">
                 ✦ Instant Settlement
               </div>
-              <p className="text-zinc-400 text-xs leading-normal m-0">
+              <p className="text-[var(--text-dim)] text-xs leading-normal m-0">
                 Smart escrow with multi-jurisdictional title clearance and automated verification audits.
               </p>
             </div>
@@ -188,13 +188,13 @@ export default function IntelligenceModal({ open, onClose }: IntelligenceModalPr
           {/* Waitlist / Early Access Form */}
           {subscribed ? (
             <div
-              className="p-4 rounded-xl border border-[#d6ad5c]/40 text-center"
-              style={{ background: "rgba(214, 173, 92, 0.08)" }}
+              className="p-4 rounded-xl border border-accent-blue/40 text-center"
+              style={{ background: "rgba(var(--accent-blue-rgb), 0.08)" }}
             >
-              <p className="text-[#d6ad5c] font-bold text-sm m-0">
+              <p className="text-accent-blue-strong font-bold text-sm m-0">
                 ✓ Priority Access Confirmed
               </p>
-              <p className="text-zinc-300 text-xs mt-1 mb-0">
+              <p className="text-[var(--text-dim)] text-xs mt-1 mb-0">
                 You will be among the first invited to experience M1 Marketplace Version 2.0.
               </p>
             </div>
@@ -206,12 +206,12 @@ export default function IntelligenceModal({ open, onClose }: IntelligenceModalPr
                 placeholder="Enter your email for priority access…"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="flex-1 px-4 py-2.5 rounded-lg bg-black/50 border border-white/15 text-white placeholder-zinc-500 text-xs sm:text-sm focus:outline-none focus:border-[#d6ad5c] transition-colors"
+                className="flex-1 px-4 py-2.5 rounded-lg bg-[var(--panel-2)] border border-[var(--hairline)] text-[var(--text)] placeholder:text-[var(--text-dim)] text-xs sm:text-sm focus:outline-none focus:border-accent-blue transition-colors"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn-sharp btn-gold"
+                className="btn-sharp btn-accent"
                 style={{
                   padding: "10px 20px",
                   fontSize: "12px",

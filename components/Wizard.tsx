@@ -402,7 +402,7 @@ export default function Wizard({
                 value={budget}
                 onChange={(event) => setBudget(Number(event.target.value))}
                 style={{
-                  background: `linear-gradient(90deg, #1a1c22 ${paintPct(budget, 1, 100)}%, rgba(0,0,0,0.12) ${paintPct(budget, 1, 100)}%)`,
+                  background: `linear-gradient(90deg, var(--accent-blue) ${paintPct(budget, 1, 100)}%, var(--hairline) ${paintPct(budget, 1, 100)}%)`,
                 }}
               />
 
@@ -480,7 +480,7 @@ export default function Wizard({
                 value={usage}
                 onChange={(event) => setUsage(Number(event.target.value))}
                 style={{
-                  background: `linear-gradient(90deg, #1a1c22 ${paintPct(usage, 0, 1500)}%, rgba(0,0,0,0.12) ${paintPct(usage, 0, 1500)}%)`,
+                  background: `linear-gradient(90deg, var(--accent-blue) ${paintPct(usage, 0, 1500)}%, var(--hairline) ${paintPct(usage, 0, 1500)}%)`,
                 }}
               />
 
@@ -527,7 +527,7 @@ export default function Wizard({
               value={pax}
               onChange={(event) => setPax(Number(event.target.value))}
               style={{
-                background: `linear-gradient(90deg, #1a1c22 ${paintPct(pax, 2, 100)}%, rgba(0,0,0,0.12) ${paintPct(pax, 2, 100)}%)`,
+                background: `linear-gradient(90deg, var(--accent-blue) ${paintPct(pax, 2, 100)}%, var(--hairline) ${paintPct(pax, 2, 100)}%)`,
               }}
             />
 
@@ -553,7 +553,7 @@ export default function Wizard({
               value={year}
               onChange={(event) => setYear(Number(event.target.value))}
               style={{
-                background: `linear-gradient(90deg, #1a1c22 ${paintPct(year, 0, 50)}%, rgba(0,0,0,0.12) ${paintPct(year, 0, 50)}%)`,
+                background: `linear-gradient(90deg, var(--accent-blue) ${paintPct(year, 0, 50)}%, var(--hairline) ${paintPct(year, 0, 50)}%)`,
               }}
             />
 
@@ -579,7 +579,7 @@ export default function Wizard({
               value={urgency}
               onChange={(event) => setUrgency(Number(event.target.value))}
               style={{
-                background: `linear-gradient(90deg, #1a1c22 ${paintPct(urgency, 1, 12)}%, rgba(0,0,0,0.12) ${paintPct(urgency, 1, 12)}%)`,
+                background: `linear-gradient(90deg, var(--accent-blue) ${paintPct(urgency, 1, 12)}%, var(--hairline) ${paintPct(urgency, 1, 12)}%)`,
               }}
             />
 

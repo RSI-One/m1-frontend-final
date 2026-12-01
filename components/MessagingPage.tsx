@@ -15,7 +15,7 @@ import axios from "axios";
 function unauthorized(err: unknown): boolean {
   return axios.isAxiosError(err) && err.response?.status === 401;
 }
-const avatarColors = ["#5b8def", "#e0a458", "#57b894", "#c15b6c", "#8a7dd9", "#4fb0c6"];
+const avatarColors = ["#5b8def", "#4f83e8", "#57b894", "#c15b6c", "#8a7dd9", "#4fb0c6"];
 function colorForId(id: string) {
   let hash = 0;
   for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;

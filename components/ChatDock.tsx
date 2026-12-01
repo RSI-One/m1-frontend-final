@@ -10,7 +10,7 @@ import {
   MessageRead,
 } from "../lib/api/messaging";
 
-const avatarColors = ["#5b8def", "#e0a458", "#57b894", "#c15b6c", "#8a7dd9", "#4fb0c6"];
+const avatarColors = ["#5b8def", "#4f83e8", "#57b894", "#c15b6c", "#8a7dd9", "#4fb0c6"];
 function colorForId(id: string) {
   let hash = 0;
   for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
@@ -62,7 +62,7 @@ const initialConversations: LiConversation[] = [
   },
   {
     id: "c2", name: "Marcus Lindqvist", role: "Feadship Yacht Sales", initials: "ML",
-    color: "#e0a458", online: false, lastActive: "Active 3h ago", tab: "focused", time: "1h", unread: 0,
+    color: "#4f83e8", online: false, lastActive: "Active 3h ago", tab: "focused", time: "1h", unread: 0,
     messages: [
       { from: "them", text: "Sea trial for the Sabrewing is confirmed for next Thursday out of Rotterdam.", time: "Yesterday 4:40 PM" },
       { from: "me", text: "Perfect, I'll have the buyer's captain fly in Wednesday night.", time: "Yesterday 5:02 PM" },

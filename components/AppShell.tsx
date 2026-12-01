@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import AuthScreen from "./auth/AuthScreen";
 import Header from "./Header";
 import Footer from "./Footer";
@@ -17,18 +18,26 @@ import AcquisitionHistoryPage from "./acquisition-history/AcquisitionHistoryPage
 import { useSite } from "../lib/site-context";
 import { Jet, SfItem } from "../lib/types";
 import { jets } from "../lib/data";
+import { getAssetDetailsHref } from "../lib/asset-navigation";
 
 interface AppShellProps {
+  showHeader?: boolean;
   children: (helpers: {
     openAssetFromSf: (item: SfItem) => void;
     openAssetFromJet: (jet: Jet) => void;
+    openAssetPageFromSf: (item: SfItem) => void;
+    openAssetPageFromJet: (jet: Jet) => void;
     openCompareModal: (items: SfItem[]) => void;
     openNewListing: () => void;
     refreshKey: number;
   }) => React.ReactNode;
 }
 
-export default function AppShell({ children }: AppShellProps) {
+export default function AppShell({
+  children,
+  showHeader = true,
+}: AppShellProps) {
+  const router = useRouter();
   const { showToast, user, isAuthLoading, refreshUser } = useSite();
 
   const [supportModalType, setSupportModalType] = useState<"report" | "support" | null>(null);
@@ -76,6 +85,12 @@ export default function AppShell({ children }: AppShellProps) {
 
   const openAssetFromSf = (item: SfItem) => setSelectedAsset(item);
   const openAssetFromJet = (jet: Jet) => setSelectedAsset(jet);
+  const openAssetPageFromSf = (item: SfItem) => {
+    router.push(getAssetDetailsHref("sf", item));
+  };
+  const openAssetPageFromJet = (jet: Jet) => {
+    router.push(getAssetDetailsHref("jet", jet));
+  };
   const closeAssetModal = () => setSelectedAsset(null);
   const openCompareModal = (items: SfItem[]) => setCompareItems(items);
   const closeCompareModal = () => setCompareItems([]);
@@ -95,15 +110,25 @@ export default function AppShell({ children }: AppShellProps) {
 
   return (
     <>
-      <Header
-        onToggleChat={openMessaging}
-        onOpenSellerMode={openSellerMode}
-        onOpenReportProblem={() => setSupportModalType("report")}
-        onOpenGetSupport={() => setSupportModalType("support")}
-        onOpenAcquisitionHistory={openAcquisitionHistory}
-      />
+      {showHeader && (
+        <Header
+          onToggleChat={openMessaging}
+          onOpenSellerMode={openSellerMode}
+          onOpenReportProblem={() => setSupportModalType("report")}
+          onOpenGetSupport={() => setSupportModalType("support")}
+          onOpenAcquisitionHistory={openAcquisitionHistory}
+        />
+      )}
 
-      {children({ openAssetFromSf, openAssetFromJet, openCompareModal, openNewListing, refreshKey })}
+      {children({
+        openAssetFromSf,
+        openAssetFromJet,
+        openAssetPageFromSf,
+        openAssetPageFromJet,
+        openCompareModal,
+        openNewListing,
+        refreshKey,
+      })}
 
       <Footer onOpenSellerMode={openSellerMode} />
 

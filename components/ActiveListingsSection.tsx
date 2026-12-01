@@ -98,14 +98,14 @@ export default function ActiveListingsSection({
               fontSize: "clamp(20px, 2.4vw, 28px)",
               letterSpacing: "0.08em",
               textTransform: "uppercase",
-              color: "#fff",
+              color: "var(--text)",
               margin: 0,
             }}
           >
             Your Active Listings
           </h2>
           {listings.length > 0 && (
-            <span style={{ color: "var(--gold, #d6ad5c)", fontSize: 13, fontWeight: 600 }}>
+            <span style={{ color: "var(--accent-blue-strong)", fontSize: 13, fontWeight: 600 }}>
               ({listings.length})
             </span>
           )}
@@ -114,7 +114,7 @@ export default function ActiveListingsSection({
         <button
           type="button"
           onClick={onOpenNewListing}
-          className="btn-sharp btn-gold"
+          className="btn-sharp btn-accent"
           style={{
             padding: "8px 16px",
             fontSize: "11.5px",
@@ -148,8 +148,8 @@ export default function ActiveListingsSection({
           <div
             style={{
               padding: "24px 28px",
-              background: "rgba(255, 255, 255, 0.03)",
-              border: "1px dashed rgba(255, 255, 255, 0.16)",
+              background: "var(--panel)",
+              border: "1px dashed var(--hairline)",
               borderRadius: 14,
               display: "flex",
               alignItems: "center",
@@ -160,10 +160,10 @@ export default function ActiveListingsSection({
             }}
           >
             <div>
-              <p style={{ color: "#fff", fontSize: 14, fontWeight: 600, margin: "0 0 4px 0" }}>
+              <p style={{ color: "var(--text)", fontSize: 14, fontWeight: 600, margin: "0 0 4px 0" }}>
                 No active listings published yet
               </p>
-              <p style={{ color: "var(--muted, #8a94a6)", fontSize: 12.5, margin: 0 }}>
+              <p style={{ color: "var(--muted)", fontSize: 12.5, margin: 0 }}>
                 List your private aircraft, helicopter, or yacht to reach verified high-net-worth buyers.
               </p>
             </div>
@@ -171,10 +171,10 @@ export default function ActiveListingsSection({
               type="button"
               onClick={onOpenNewListing}
               style={{
-                background: "rgba(255, 255, 255, 0.08)",
-                border: "1px solid rgba(255, 255, 255, 0.25)",
+                background: "var(--panel-2)",
+                border: "1px solid var(--hairline)",
                 borderRadius: 8,
-                color: "#fff",
+                color: "var(--text)",
                 padding: "8px 16px",
                 cursor: "pointer",
                 fontSize: 12.5,

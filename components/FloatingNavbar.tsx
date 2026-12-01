@@ -206,7 +206,7 @@ export default function FloatingNavbar({
       >
         <nav
           aria-label="Bottom Navigation Bar"
-          className="bottom-nav-bar pointer-events-auto w-full flex items-center justify-center gap-2 sm:gap-4 px-4 py-2 backdrop-blur-2xl border-t border-white/12 text-white font-mono text-[11px] sm:text-xs uppercase tracking-wider shadow-[0_-6px_28px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.1)]"
+          className="bottom-nav-bar pointer-events-auto w-full flex items-center justify-center gap-2 sm:gap-4 px-4 py-2 backdrop-blur-2xl border-t border-[var(--hairline)] text-[var(--text)] font-mono text-[11px] sm:text-xs uppercase tracking-wider"
           style={{
             minHeight: "56px",
           }}
@@ -216,11 +216,12 @@ export default function FloatingNavbar({
             type="button"
             title="Explore Listings"
             aria-label="Explore Listings"
+            aria-current={pathname === "/listings" ? "page" : undefined}
             onClick={() => router.push("/listings")}
             className={`group flex items-center justify-center p-2 sm:px-3 sm:py-2 rounded-xl transition-all duration-200 cursor-pointer ${
               pathname === "/listings"
-                ? "text-white bg-white/20 shadow-[0_0_14px_rgba(255,255,255,0.25)]"
-                : "text-zinc-300 hover:text-white hover:bg-white/10"
+                ? "text-[var(--accent-blue)] bg-[var(--accent-blue-soft)]"
+                : "text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--panel-2)]"
             }`}
           >
             <svg
@@ -245,7 +246,7 @@ export default function FloatingNavbar({
             title="SI (Intelligence)"
             aria-label="SI (Intelligence)"
             onClick={() => setIntelligenceOpen(true)}
-            className="group flex items-center justify-center p-2 sm:px-3 sm:py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-white/10 transition-all duration-200 cursor-pointer"
+            className="group flex items-center justify-center p-2 sm:px-3 sm:py-2 rounded-xl text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--panel-2)] transition-all duration-200 cursor-pointer"
           >
             <svg
               width="20"
@@ -267,7 +268,7 @@ export default function FloatingNavbar({
           </button>
 
           {/* Left Divider */}
-          <div className="h-4 w-[1px] bg-white/20 shrink-0" />
+          <div className="h-4 w-[1px] bg-[var(--hairline)] shrink-0" />
 
           {/* 3. Plus/add (+) Button - In the Center */}
           <button
@@ -275,7 +276,7 @@ export default function FloatingNavbar({
             title="Publish New Asset"
             aria-label="Publish New Asset"
             onClick={onOpenNewListing}
-            className="group flex items-center justify-center h-9 w-9 rounded-full bg-white/10 hover:bg-white text-white hover:text-black border border-white/30 hover:border-white transition-all duration-200 cursor-pointer shadow-[0_0_14px_rgba(255,255,255,0.18)] hover:shadow-[0_0_20px_rgba(255,255,255,0.45)]"
+            className="group flex items-center justify-center h-9 w-9 rounded-full bg-[var(--accent-blue)] hover:bg-[var(--accent-blue)] text-white border border-[var(--accent-blue)] transition-all duration-200 cursor-pointer"
           >
             <svg
               width="20"
@@ -294,7 +295,7 @@ export default function FloatingNavbar({
           </button>
 
           {/* Right Divider */}
-          <div className="h-4 w-[1px] bg-white/20 shrink-0" />
+          <div className="h-4 w-[1px] bg-[var(--hairline)] shrink-0" />
 
           {/* 4. Messages Button */}
           <button
@@ -302,7 +303,7 @@ export default function FloatingNavbar({
             title="Messages"
             aria-label="Messages"
             onClick={onToggleChat}
-            className="group relative p-2 sm:px-3 sm:py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-white/10 transition-all duration-200 flex items-center justify-center cursor-pointer"
+            className="group relative p-2 sm:px-3 sm:py-2 rounded-xl text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--panel-2)] transition-all duration-200 flex items-center justify-center cursor-pointer"
           >
             <svg
               width="20"
@@ -319,8 +320,8 @@ export default function FloatingNavbar({
             </svg>
             {unreadCount > 0 && (
               <span className="absolute top-1.5 right-1.5 flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#d6ad5c] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#d6ad5c] shadow-[0_0_8px_rgba(214,173,92,0.9)]"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-blue-strong opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-accent-blue-strong shadow-[0_0_8px_rgba(var(--accent-blue-rgb), 0.9)]"></span>
               </span>
             )}
           </button>
@@ -330,11 +331,12 @@ export default function FloatingNavbar({
             type="button"
             title="Menu"
             aria-label="Extended Menu"
+            aria-expanded={openPanel === "menu"}
             onClick={() => togglePanel("menu")}
             className={`group p-2 sm:px-3 sm:py-2 rounded-xl transition-all duration-200 flex items-center justify-center cursor-pointer ${
               openPanel === "menu"
-                ? "bg-white/20 text-white shadow-[0_0_14px_rgba(255,255,255,0.3)]"
-                : "text-zinc-300 hover:text-white hover:bg-white/10"
+                ? "bg-[var(--accent-blue-soft)] text-[var(--accent-blue)]"
+                : "text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--panel-2)]"
             }`}
           >
             <svg

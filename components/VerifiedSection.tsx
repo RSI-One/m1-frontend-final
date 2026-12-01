@@ -82,8 +82,8 @@ export default function VerifiedSection({ onOpenAsset }: { onOpenAsset: (jet: Je
               onClick={loadVerified}
               style={{
                 background: "transparent",
-                border: "1px solid rgba(255,255,255,.2)",
-                color: "#e6e9ee",
+                border: "1px solid var(--hairline)",
+                color: "var(--text)",
                 borderRadius: 4,
                 padding: "2px 8px",
                 fontSize: 12,

@@ -138,14 +138,14 @@ export default function AcquisitionDetailModal({ acquisition, onClose }: Acquisi
           <div className="absolute inset-0 bg-gradient-to-t from-panel via-panel/20 to-transparent" />
           <button
             onClick={onClose}
-            className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-bg/50 text-silver backdrop-blur transition hover:text-champagne"
+            className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-bg/50 text-silver backdrop-blur transition hover:text-accent-blue-strong"
             aria-label="Close"
           >
             <X size={14} />
           </button>
           <div className="absolute bottom-2.5 left-4 right-4">
             <p className="font-mono text-[9px] uppercase tracking-widest text-silver-dim">Acquisition · {acquisition.id}</p>
-            <h2 className="font-display text-lg sm:text-xl text-champagne">{acquisition.assetName}</h2>
+            <h2 className="font-display text-lg sm:text-xl text-accent-blue-strong">{acquisition.assetName}</h2>
           </div>
         </div>
 
@@ -170,14 +170,14 @@ export default function AcquisitionDetailModal({ acquisition, onClose }: Acquisi
             <button
               onClick={handleSupport}
               title="Support"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-silver transition hover:bg-white/5 hover:text-champagne"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-silver transition hover:bg-white/5 hover:text-accent-blue-strong"
             >
               <LifeBuoy size={16} strokeWidth={1.6} />
             </button>
 
             <ParallelogramButton
               onClick={handleScheduleMeeting}
-              className="h-8 border border-champagne/40 px-4 text-champagne hover:bg-champagne/10 transition"
+              className="h-8 border border-accent-blue-strong/40 px-4 text-accent-blue-strong hover:bg-accent-blue-strong/10 transition"
             >
               <CalendarClock size={12} />
               <span className="text-[10px] font-semibold uppercase tracking-wide">Meeting</span>
@@ -191,7 +191,7 @@ export default function AcquisitionDetailModal({ acquisition, onClose }: Acquisi
               "h-9 px-5 transition",
               isViewingCurrentStage && isFinalStage
                 ? "bg-panel-2 text-silver-dim cursor-not-allowed"
-                : "bg-champagne text-bg hover:bg-white",
+                : "bg-accent-blue-strong text-bg hover:bg-white",
             ].join(" ")}
           >
             {!isViewingCurrentStage ? (
@@ -218,7 +218,7 @@ export default function AcquisitionDetailModal({ acquisition, onClose }: Acquisi
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
-            className="absolute left-1/2 top-3 -translate-x-1/2 rounded-lg border border-white/10 bg-bg/95 px-3.5 py-2 text-[11px] text-champagne shadow-glass max-w-[85%] text-center"
+            className="absolute left-1/2 top-3 -translate-x-1/2 rounded-lg border border-white/10 bg-bg/95 px-3.5 py-2 text-[11px] text-accent-blue-strong shadow-glass max-w-[85%] text-center"
           >
             {toast}
           </motion.div>

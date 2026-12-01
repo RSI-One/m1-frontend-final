@@ -99,23 +99,23 @@ export default function EcosystemModal({
     <div className="fixed inset-0 z-[250] flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/75 backdrop-blur-md transition-opacity"
+        className="theme-modal-backdrop absolute inset-0 transition-opacity"
         onClick={onClose}
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-3xl max-h-[88vh] flex flex-col rounded-2xl bg-gradient-to-b from-[#14161b] to-[#0c0d10] border border-white/15 shadow-[0_25px_60px_rgba(0,0,0,0.85)] text-white overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200">
+      <div className="theme-modal relative w-full max-w-3xl max-h-[88vh] flex flex-col rounded-2xl overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200" role="dialog" aria-modal="true" aria-label="M1 ecosystem directory">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-white/10 bg-white/[0.02]">
+        <div className="theme-modal-header flex items-center justify-between px-6 py-5 border-b">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 text-sm font-semibold">
+            <div className="w-8 h-8 rounded-full bg-[var(--accent-blue-soft)] border border-[var(--hairline)] flex items-center justify-center text-[var(--accent-blue)] text-sm font-semibold">
               ◈
             </div>
             <div>
-              <h3 className="text-base font-semibold tracking-wide text-white uppercase font-sans">
+              <h3 className="text-base font-semibold tracking-wide text-[var(--text)] uppercase font-sans">
                 M1 Ecosystem Directory
               </h3>
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-[var(--text-dim)]">
                 Interconnected aviation, maritime, and intelligent acquisition infrastructure
               </p>
             </div>
@@ -123,7 +123,7 @@ export default function EcosystemModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full border border-white/10 hover:border-white/30 hover:bg-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition-all text-sm cursor-pointer"
+            className="theme-modal-close w-8 h-8 rounded-full flex items-center justify-center transition-all text-sm cursor-pointer"
             aria-label="Close"
           >
             ✕
@@ -136,27 +136,27 @@ export default function EcosystemModal({
             {pillars.map((p) => (
               <div
                 key={p.title}
-                className="group p-4 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] hover:border-white/20 transition-all duration-200 flex flex-col justify-between"
+                className="theme-modal-card group p-4 rounded-xl transition-all duration-200 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-lg">{p.icon}</span>
-                    <span className="text-[10px] uppercase font-mono tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-zinc-300 border border-white/15">
+                    <span className="theme-modal-pill text-[10px] uppercase font-mono tracking-wider px-2 py-0.5 rounded-full">
                       {p.badge}
                     </span>
                   </div>
-                  <h4 className="text-sm font-semibold text-white tracking-wide group-hover:text-amber-300 transition-colors">
+                  <h4 className="text-sm font-semibold text-[var(--text)] tracking-wide group-hover:text-accent-blue-strong transition-colors">
                     {p.title}
                   </h4>
-                  <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
+                  <p className="text-xs text-[var(--text-dim)] mt-1.5 leading-relaxed">
                     {p.description}
                   </p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-white/5 flex justify-end">
+                <div className="mt-4 pt-3 border-t border-[var(--hairline)] flex justify-end">
                   <button
                     type="button"
                     onClick={p.action}
-                    className="text-xs font-mono uppercase tracking-wider text-zinc-300 hover:text-white flex items-center gap-1 group-hover:translate-x-0.5 transition-transform cursor-pointer"
+                    className="text-xs font-mono uppercase tracking-wider text-[var(--text-dim)] hover:text-[var(--accent-blue)] flex items-center gap-1 group-hover:translate-x-0.5 transition-transform cursor-pointer"
                   >
                     <span>{p.actionLabel}</span>
                     <span>→</span>
@@ -168,12 +168,12 @@ export default function EcosystemModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-white/10 bg-white/[0.01] flex items-center justify-between text-xs text-zinc-500">
+        <div className="theme-modal-footer px-6 py-4 border-t flex items-center justify-between text-xs text-[var(--text-dim)]">
           <span>Global Operations: Toronto · Pickering · Dubai</span>
           <button
             type="button"
             onClick={onClose}
-            className="text-zinc-400 hover:text-white transition-colors"
+            className="text-[var(--text-dim)] hover:text-[var(--accent-blue)] transition-colors"
           >
             Close Directory
           </button>

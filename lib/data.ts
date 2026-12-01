@@ -126,10 +126,10 @@ const categoryAccents: { match: string; accent: CategoryAccent }[] = [
   { match: "light", accent: { accent: "#3dd598", accent2: "#1f8f66", soft: "rgba(61,213,152,.14)" } },
   { match: "mid", accent: { accent: "#5b8def", accent2: "#3a63c4", soft: "rgba(91,141,239,.14)" } },
   { match: "heavy", accent: { accent: "#a479e6", accent2: "#7952b3", soft: "rgba(164,121,230,.14)" } },
-  { match: "long range", accent: { accent: "#f2c46d", accent2: "#cda45e", soft: "rgba(242,196,109,.14)" } },
+  { match: "long range", accent: { accent: "var(--accent-blue-strong)", accent2: "var(--accent-blue)", soft: "var(--accent-blue-soft)" } },
   { match: "vip", accent: { accent: "#e08bb0", accent2: "#b5567f", soft: "rgba(224,139,176,.14)" } },
   { match: "airliner", accent: { accent: "#e08bb0", accent2: "#b5567f", soft: "rgba(224,139,176,.14)" } },
-  { match: "turboprop", accent: { accent: "#e0a458", accent2: "#b87c34", soft: "rgba(224,164,88,.14)" } },
+  { match: "turboprop", accent: { accent: "var(--accent-blue-strong)", accent2: "var(--accent-blue)", soft: "var(--accent-blue-soft)" } },
   { match: "helicopter", accent: { accent: "#57c7d9", accent2: "#2f97a8", soft: "rgba(87,199,217,.14)" } },
   { match: "yacht", accent: { accent: "#4a90c4", accent2: "#2f6694", soft: "rgba(74,144,196,.14)" } },
 ];
@@ -137,7 +137,7 @@ const categoryAccents: { match: string; accent: CategoryAccent }[] = [
 export function getCategoryAccent(cat: string): CategoryAccent {
   const lower = cat.toLowerCase();
   const found = categoryAccents.find((entry) => lower.includes(entry.match));
-  return found ? found.accent : { accent: "#cda45e", accent2: "#a9843f", soft: "rgba(205,164,94,.14)" };
+  return found ? found.accent : { accent: "var(--accent-blue)", accent2: "var(--accent-blue-strong)", soft: "var(--accent-blue-soft)" };
 }
 
 /* ---------------------------------------------------------------

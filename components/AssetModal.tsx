@@ -17,6 +17,7 @@ type Asset = Jet | SfItem;
 interface AssetModalProps {
   asset: Asset | null;
   onClose: () => void;
+  presentation?: "modal" | "page";
 }
 
 type TabKey = "details" | "documents";
@@ -96,7 +97,11 @@ const defaultDocumentGroups: DocGroup[] = [
   },
 ];
 
-export default function AssetModal({ asset, onClose }: AssetModalProps) {
+export default function AssetModal({
+  asset,
+  onClose,
+  presentation = "modal",
+}: AssetModalProps) {
   const [activeTab, setActiveTab] = useState<TabKey>("details");
   const [activeImage, setActiveImage] = useState(0);
   const [isSaved, setIsSaved] = useState(false);
@@ -218,21 +223,30 @@ export default function AssetModal({ asset, onClose }: AssetModalProps) {
   };
 
   const activePhoto = photos[activeImage] || photos[0];
+  const isPage = presentation === "page";
 
   return (
     <AnimatePresence>
       {asset && (
         <motion.div
-          className="modal-backdrop open"
+          className={isPage ? "asset-details-page" : "modal-backdrop open"}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          onClick={(e) => {
+          onClick={isPage ? undefined : (e) => {
             if (e.target === e.currentTarget) onClose();
           }}
         >
+          {isPage && (
+            <button type="button" className="asset-details-back" onClick={onClose}>
+              ← Back to marketplace
+            </button>
+          )}
           <motion.div
             className="asset-modal-v2"
+            role={isPage ? undefined : "dialog"}
+            aria-modal={isPage ? undefined : true}
+            aria-label={`Asset details: ${model}`}
             initial={{ scale: 0.96, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.96, opacity: 0 }}
@@ -315,7 +329,7 @@ export default function AssetModal({ asset, onClose }: AssetModalProps) {
                     padding: "4px 10px",
                     fontSize: 10,
                     fontWeight: 700,
-                    color: "var(--gold-bright)",
+                    color: "var(--accent-blue-strong)",
                     letterSpacing: "0.08em",
                     textTransform: "uppercase",
                   }}

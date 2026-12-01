@@ -28,7 +28,7 @@ export default function StepBubbles({ steps, currentStep, viewingStep, onSelect 
                     isCompleted
                       ? "bg-silver/90 border-silver text-bg"
                       : isCurrentStage
-                      ? "bg-champagne border-champagne text-bg"
+                      ? "bg-accent-blue-strong border-accent-blue-strong text-bg"
                       : "bg-panel-2 border-white/10 text-silver-dim",
                     isBeingViewed && !isCurrentStage && !isCompleted ? "border-silver/50 text-silver" : "",
                   ].join(" ")}
@@ -49,7 +49,7 @@ export default function StepBubbles({ steps, currentStep, viewingStep, onSelect 
       <div className="px-4 sm:px-6 pb-2.5 -mt-1">
         <span className="text-[11px] font-body text-silver-dim">
           Stage {String(viewingStep).padStart(2, "0")}/{steps.length} ·{" "}
-          <span className="text-champagne">{steps.find((s) => s.id === viewingStep)?.label}</span>
+          <span className="text-accent-blue-strong">{steps.find((s) => s.id === viewingStep)?.label}</span>
         </span>
       </div>
     </div>

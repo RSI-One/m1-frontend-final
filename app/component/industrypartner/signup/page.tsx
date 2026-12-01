@@ -154,7 +154,7 @@ export default function IndustryPartnerSignupPage() {
                 fontWeight: 700,
                 letterSpacing: "0.15em",
                 textTransform: "uppercase",
-                color: "var(--gold-2, #cda45e)",
+                color: "var(--accent-blue-strong)",
               }}
             >
               Industry Partner Portal
@@ -169,10 +169,10 @@ export default function IndustryPartnerSignupPage() {
           width: "100%",
           maxWidth: 520,
           background: "rgba(18, 21, 28, 0.95)",
-          border: "1px solid rgba(205, 164, 94, 0.25)",
+          border: "1px solid rgba(var(--accent-blue-rgb), 0.25)",
           borderRadius: 14,
           padding: "36px 32px",
-          boxShadow: "0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(205, 164, 94, 0.08)",
+          boxShadow: "0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(var(--accent-blue-rgb), 0.08)",
           backdropFilter: "blur(12px)",
         }}
       >
@@ -183,14 +183,14 @@ export default function IndustryPartnerSignupPage() {
                 width: 60,
                 height: 60,
                 borderRadius: "50%",
-                background: "rgba(205, 164, 94, 0.15)",
-                border: "2px solid var(--gold-2, #cda45e)",
+                background: "rgba(var(--accent-blue-rgb), 0.15)",
+                border: "2px solid var(--accent-blue-strong)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 margin: "0 auto 20px",
                 fontSize: 28,
-                color: "var(--gold-2, #cda45e)",
+                color: "var(--accent-blue-strong)",
               }}
             >
               ✓
@@ -206,7 +206,7 @@ export default function IndustryPartnerSignupPage() {
               style={{
                 display: "inline-block",
                 padding: "12px 28px",
-                background: "linear-gradient(135deg, #cda45e 0%, #b38944 100%)",
+                background: "linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-blue-strong) 100%)",
                 color: "#0a0c10",
                 fontWeight: 700,
                 fontSize: 13,
@@ -225,15 +225,15 @@ export default function IndustryPartnerSignupPage() {
               <span
                 style={{
                   display: "inline-block",
-                  background: "rgba(205, 164, 94, 0.12)",
-                  color: "var(--gold-2, #cda45e)",
+                  background: "rgba(var(--accent-blue-rgb), 0.12)",
+                  color: "var(--accent-blue-strong)",
                   fontSize: 11,
                   fontWeight: 800,
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
                   padding: "4px 12px",
                   borderRadius: 999,
-                  border: "1px solid rgba(205, 164, 94, 0.3)",
+                  border: "1px solid rgba(var(--accent-blue-rgb), 0.3)",
                   marginBottom: 12,
                 }}
               >
@@ -587,7 +587,7 @@ export default function IndustryPartnerSignupPage() {
                   width: "100%",
                   padding: "14px",
                   background: isFormValid
-                    ? "linear-gradient(135deg, #cda45e 0%, #b38944 100%)"
+                    ? "linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-blue-strong) 100%)"
                     : "rgba(255, 255, 255, 0.1)",
                   color: isFormValid ? "#0a0c10" : "rgba(255, 255, 255, 0.4)",
                   fontWeight: 700,
@@ -619,7 +619,7 @@ export default function IndustryPartnerSignupPage() {
                 <Link
                   href="/component/industrypartner/login"
                   style={{
-                    color: "var(--gold-2, #cda45e)",
+                    color: "var(--accent-blue-strong)",
                     fontWeight: 700,
                     textDecoration: "none",
                     marginLeft: 4,

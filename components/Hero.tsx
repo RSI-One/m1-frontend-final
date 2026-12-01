@@ -1,8 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 
-export default function Hero({ onStart }: { onStart: () => void }) {
+export default function Hero() {
   return (
     <motion.div
       className="engine-hero"
@@ -14,9 +15,12 @@ export default function Hero({ onStart }: { onStart: () => void }) {
         <div className="hero-label">M1 · Private Acquisition</div>
         <h1>E-Acquisition Engine</h1>
         <p>Find the perfect aircraft for your mission.</p>
-        <button className="btn-sharp btn-dark-active" onClick={onStart}>
+        <Link
+          href="/search"
+          className="btn-sharp btn-dark-active"
+        >
           Start Your Search
-        </button>
+        </Link>
         <div className="hero-dots">
           <span className="hero-dot active" />
           <span className="hero-dot" />

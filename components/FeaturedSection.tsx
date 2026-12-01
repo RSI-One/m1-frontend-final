@@ -115,24 +115,24 @@ export default function FeaturedSection({
             maxWidth: 1380,
             margin: "0 auto 20px auto",
             padding: "12px 20px",
-            background: "rgba(255,255,255,.04)",
-            border: "1px solid rgba(255,255,255,.12)",
+            background: "var(--panel)",
+            border: "1px solid var(--hairline)",
             borderRadius: 14,
             display: "flex",
             alignItems: "center",
             gap: 8,
             fontSize: 14,
-            color: "#cdd3dc",
+            color: "var(--text)",
           }}
         >
-          <span style={{ color: "#8a94a6" }}>Did you mean:</span>
+          <span style={{ color: "var(--text-dim)" }}>Did you mean:</span>
           <button
             type="button"
             onClick={() => handleApplyDidYouMean(didYouMean)}
             style={{
               background: "transparent",
               border: "none",
-              color: "#e6e9ee",
+              color: "var(--accent-blue-strong)",
               fontWeight: 700,
               cursor: "pointer",
               textDecoration: "underline",
@@ -159,8 +159,8 @@ export default function FeaturedSection({
               onClick={loadFeatured}
               style={{
                 background: "transparent",
-                border: "1px solid rgba(255,255,255,.2)",
-                color: "#e6e9ee",
+                border: "1px solid var(--hairline)",
+                color: "var(--text)",
                 borderRadius: 4,
                 padding: "2px 8px",
                 fontSize: 12,

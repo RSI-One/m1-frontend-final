@@ -223,7 +223,7 @@ export default function IndustryPartnerLoginPage() {
                 fontWeight: 700,
                 letterSpacing: "0.15em",
                 textTransform: "uppercase",
-                color: "var(--gold-2, #cda45e)",
+                color: "var(--accent-blue-strong)",
               }}
             >
               Industry Partner Portal
@@ -238,10 +238,10 @@ export default function IndustryPartnerLoginPage() {
           width: "100%",
           maxWidth: 440,
           background: "rgba(18, 21, 28, 0.95)",
-          border: "1px solid rgba(205, 164, 94, 0.25)",
+          border: "1px solid rgba(var(--accent-blue-rgb), 0.25)",
           borderRadius: 14,
           padding: "36px 32px",
-          boxShadow: "0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(205, 164, 94, 0.08)",
+          boxShadow: "0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(var(--accent-blue-rgb), 0.08)",
           backdropFilter: "blur(12px)",
         }}
       >
@@ -249,15 +249,15 @@ export default function IndustryPartnerLoginPage() {
           <span
             style={{
               display: "inline-block",
-              background: "rgba(205, 164, 94, 0.12)",
-              color: "var(--gold-2, #cda45e)",
+              background: "rgba(var(--accent-blue-rgb), 0.12)",
+              color: "var(--accent-blue-strong)",
               fontSize: 11,
               fontWeight: 800,
               letterSpacing: "0.12em",
               textTransform: "uppercase",
               padding: "4px 12px",
               borderRadius: 999,
-              border: "1px solid rgba(205, 164, 94, 0.3)",
+              border: "1px solid rgba(var(--accent-blue-rgb), 0.3)",
               marginBottom: 12,
             }}
           >
@@ -344,12 +344,12 @@ export default function IndustryPartnerLoginPage() {
         {infoMessage && (
           <div
             style={{
-              background: "rgba(205, 164, 94, 0.12)",
-              border: "1px solid rgba(205, 164, 94, 0.3)",
+              background: "rgba(var(--accent-blue-rgb), 0.12)",
+              border: "1px solid rgba(var(--accent-blue-rgb), 0.3)",
               borderRadius: 8,
               padding: "10px 14px",
               marginBottom: 20,
-              color: "var(--gold-2, #cda45e)",
+              color: "var(--accent-blue-strong)",
               fontSize: 13,
             }}
           >
@@ -453,7 +453,7 @@ export default function IndustryPartnerLoginPage() {
                 width: "100%",
                 padding: "14px",
                 background: canSubmitCredentials
-                  ? "linear-gradient(135deg, #cda45e 0%, #b38944 100%)"
+                  ? "linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-blue-strong) 100%)"
                   : "rgba(255, 255, 255, 0.1)",
                 color: canSubmitCredentials ? "#0a0c10" : "rgba(255, 255, 255, 0.4)",
                 fontWeight: 700,
@@ -464,7 +464,7 @@ export default function IndustryPartnerLoginPage() {
                 borderRadius: 8,
                 cursor: canSubmitCredentials ? "pointer" : "not-allowed",
                 transition: "all 0.2s",
-                boxShadow: canSubmitCredentials ? "0 4px 18px rgba(205, 164, 94, 0.3)" : "none",
+                boxShadow: canSubmitCredentials ? "0 4px 18px rgba(var(--accent-blue-rgb), 0.3)" : "none",
               }}
             >
               {loading ? "Authenticating…" : "Authenticate Partner"}
@@ -506,7 +506,7 @@ export default function IndustryPartnerLoginPage() {
                       fontWeight: 700,
                       color: "#ffffff",
                       background: "rgba(10, 12, 16, 0.8)",
-                      border: "1px solid rgba(205, 164, 94, 0.35)",
+                      border: "1px solid rgba(var(--accent-blue-rgb), 0.35)",
                       borderRadius: 8,
                       outline: "none",
                     }}
@@ -523,7 +523,7 @@ export default function IndustryPartnerLoginPage() {
                 padding: "14px",
                 background:
                   pin.join("").length === pin.length
-                    ? "linear-gradient(135deg, #cda45e 0%, #b38944 100%)"
+                    ? "linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-blue-strong) 100%)"
                     : "rgba(255, 255, 255, 0.1)",
                 color: pin.join("").length === pin.length ? "#0a0c10" : "rgba(255, 255, 255, 0.4)",
                 fontWeight: 700,
@@ -559,7 +559,7 @@ export default function IndustryPartnerLoginPage() {
                 style={{
                   background: "transparent",
                   border: "none",
-                  color: "var(--gold-2, #cda45e)",
+                  color: "var(--accent-blue-strong)",
                   cursor: resending ? "not-allowed" : "pointer",
                   padding: 0,
                   fontWeight: 600,
@@ -587,7 +587,7 @@ export default function IndustryPartnerLoginPage() {
             <Link
               href="/component/industrypartner/signup"
               style={{
-                color: "var(--gold-2, #cda45e)",
+                color: "var(--accent-blue-strong)",
                 fontWeight: 700,
                 textDecoration: "none",
                 marginLeft: 4,

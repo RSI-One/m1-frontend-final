@@ -26,14 +26,14 @@ export default function RootLayout({
               (function() {
                 try {
                   var t = localStorage.getItem('m1_theme');
-                  if (t === 'light') {
-                    document.documentElement.classList.add('light');
-                    document.documentElement.setAttribute('data-theme', 'light');
-                  } else {
-                    document.documentElement.classList.remove('light');
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                  }
-                } catch(e) {}
+                  var isLight = t === 'light';
+                  document.documentElement.classList.toggle('light', isLight);
+                  document.documentElement.classList.toggle('dark', !isLight);
+                  document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+                } catch(e) {
+                  document.documentElement.classList.add('dark');
+                  document.documentElement.setAttribute('data-theme', 'dark');
+                }
               })();
             `,
           }}

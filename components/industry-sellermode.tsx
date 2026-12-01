@@ -187,7 +187,7 @@ export default function SellerMode({
             style={{
               width: "1px",
               height: "16px",
-              backgroundColor: "rgba(107, 99, 73, 0.35)",
+              backgroundColor: "var(--hairline)",
               margin: "0 2px",
               flexShrink: 0,
             }}
@@ -208,7 +208,7 @@ export default function SellerMode({
               cursor: "pointer",
               padding: "4px 6px",
               borderRadius: "999px",
-              color: "#6b6349",
+              color: "var(--text-dim)",
               transition: "all .18s ease",
               flexShrink: 0,
             }}

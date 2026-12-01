@@ -120,11 +120,12 @@ export default function ListingFiltersDrawer({
             }}
           >
             <span>Max Budget</span>
-            <span style={{ color: "var(--gold-2)" }}>${maxBudget}M</span>
+            <span style={{ color: "var(--accent-blue-strong)" }}>${maxBudget}M</span>
           </label>
 
           <input
             type="range"
+            aria-label="Maximum budget"
             min={BUDGET_MIN}
             max={BUDGET_MAX}
             step={1}
@@ -133,7 +134,7 @@ export default function ListingFiltersDrawer({
             style={{
               width: "100%",
               marginTop: 10,
-              accentColor: "var(--gold)",
+              accentColor: "var(--accent-blue)",
             }}
           />
 
@@ -165,17 +166,17 @@ export default function ListingFiltersDrawer({
           <select
             value={jetType}
             onChange={(e) => setJetType(e.target.value)}
-            className="w-full rounded-md border border-[var(--gold-2)] bg-white px-3 py-2 font-semibold text-[var(--gold)] outline-none transition-colors duration-200 hover:bg-[var(--gold)] hover:text-white focus:ring-2 focus:ring-[var(--gold)]"
+            style={{ width: "100%", padding: "6px 8px" }}
           >
-            <option className="bg-white text-[var(--gold)]" value="">Any</option>
-            <option className="bg-white text-[var(--gold)]" value="LIGHT_JET">Light Jet</option>
-            <option className="bg-white text-[var(--gold)]" value="MID_SIZE_JET">Mid-Size Jet</option>
-            <option className="bg-white text-[var(--gold)]" value="SUPER_MID_JET">Super Mid Jet</option>
-            <option className="bg-white text-[var(--gold)]" value="HEAVY_JET">Heavy Jet</option>
-            <option className="bg-white text-[var(--gold)]" value="ULTRA_LONG_RANGE">Ultra Long Range</option>
-            <option className="bg-white text-[var(--gold)]" value="TURBOPROP">Turboprop</option>
-            <option className="bg-white text-[var(--gold)]" value="HELICOPTER">Helicopter</option>
-            <option className="bg-white text-[var(--gold)]" value="MARITIME_VESSEL">Maritime Vessel</option>
+            <option value="">Any</option>
+            <option value="LIGHT_JET">Light Jet</option>
+            <option value="MID_SIZE_JET">Mid-Size Jet</option>
+            <option value="SUPER_MID_JET">Super Mid Jet</option>
+            <option value="HEAVY_JET">Heavy Jet</option>
+            <option value="ULTRA_LONG_RANGE">Ultra Long Range</option>
+            <option value="TURBOPROP">Turboprop</option>
+            <option value="HELICOPTER">Helicopter</option>
+            <option value="MARITIME_VESSEL">Maritime Vessel</option>
           </select>
         </div>
 
@@ -192,6 +193,7 @@ export default function ListingFiltersDrawer({
           <div className="badge">Min Passengers: {minPassengers}</div>
           <input
             type="range"
+            aria-label="Minimum passengers"
             min={0}
             max={20}
             step={1}
@@ -214,6 +216,7 @@ export default function ListingFiltersDrawer({
           <div className="badge">Min Range: {minRange} NM</div>
           <input
             type="range"
+            aria-label="Minimum range"
             min={0}
             max={7000}
             step={100}
@@ -229,7 +232,7 @@ export default function ListingFiltersDrawer({
             Reset
           </button>
           <button
-            className="btn-sharp btn-gold"
+            className="btn-sharp btn-accent"
             onClick={() => {
               setFilterDrawerOpen(false);
               showToast("Filters applied.");

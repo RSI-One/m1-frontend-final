@@ -69,23 +69,23 @@ export default function SavedAssetsModal({
     <div className="fixed inset-0 z-[250] flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/75 backdrop-blur-md transition-opacity"
+        className="theme-modal-backdrop absolute inset-0 transition-opacity"
         onClick={onClose}
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl bg-gradient-to-b from-[#14161b] to-[#0c0d10] border border-white/15 shadow-[0_25px_60px_rgba(0,0,0,0.85)] text-white overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200">
+      <div className="theme-modal relative w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200" role="dialog" aria-modal="true" aria-label="Saved assets portfolio">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-white/10 bg-white/[0.02]">
+        <div className="theme-modal-header flex items-center justify-between px-6 py-5 border-b">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-sm font-semibold">
+            <div className="w-8 h-8 rounded-full bg-accent-blue/10 border border-accent-blue/30 flex items-center justify-center text-accent-blue-strong text-sm font-semibold">
               ♥
             </div>
             <div>
-              <h3 className="text-base font-semibold tracking-wide text-white uppercase font-sans">
+              <h3 className="text-base font-semibold tracking-wide text-[var(--text)] uppercase font-sans">
                 Saved Assets Portfolio
               </h3>
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-[var(--text-dim)]">
                 {savedJets.length} private {savedJets.length === 1 ? "aircraft" : "aircraft"} in your bookmarked fleet
               </p>
             </div>
@@ -93,7 +93,7 @@ export default function SavedAssetsModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full border border-white/10 hover:border-white/30 hover:bg-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition-all text-sm cursor-pointer"
+            className="theme-modal-close w-8 h-8 rounded-full flex items-center justify-center transition-all text-sm cursor-pointer"
             aria-label="Close"
           >
             ✕
@@ -103,10 +103,10 @@ export default function SavedAssetsModal({
         {/* Assets List */}
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {savedJets.length === 0 ? (
-            <div className="py-16 text-center text-zinc-400 space-y-3">
-              <div className="text-3xl text-zinc-600">♡</div>
-              <div className="text-sm font-medium text-zinc-300">Your Saved Portfolio is Empty</div>
-              <p className="text-xs text-zinc-500 max-w-sm mx-auto">
+            <div className="py-16 text-center text-[var(--text-dim)] space-y-3">
+              <div className="text-3xl text-[var(--silver-dim)]">♡</div>
+              <div className="text-sm font-medium text-[var(--text)]">Your Saved Portfolio is Empty</div>
+              <p className="text-xs text-[var(--text-dim)] max-w-sm mx-auto">
                 Heart any aircraft or yacht from the marketplace to track its valuation, updates, and availability.
               </p>
             </div>
@@ -114,10 +114,10 @@ export default function SavedAssetsModal({
             savedJets.map((jet) => (
               <div
                 key={jet.id || jet.name}
-                className="group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] hover:border-white/20 transition-all duration-200"
+                className="theme-modal-card group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl transition-all duration-200"
               >
                 <div className="flex items-center gap-4">
-                  <div className="relative w-24 h-16 rounded-lg overflow-hidden border border-white/10 bg-black/40 shrink-0">
+                  <div className="relative w-24 h-16 rounded-lg overflow-hidden border border-[var(--hairline)] bg-[var(--panel-2)] shrink-0">
                     <img
                       src={jet.image || "/images/hero.png"}
                       alt={jet.name}
@@ -125,13 +125,13 @@ export default function SavedAssetsModal({
                     />
                   </div>
                   <div>
-                    <div className="text-xs uppercase tracking-widest text-zinc-400 font-mono">
+                    <div className="text-xs uppercase tracking-widest text-[var(--text-dim)] font-mono">
                       {jet.cat || "Executive Aircraft"}
                     </div>
-                    <div className="text-sm font-semibold text-white tracking-wide">
+                    <div className="text-sm font-semibold text-[var(--text)] tracking-wide">
                       {jet.name}
                     </div>
-                    <div className="text-xs text-amber-400 font-mono font-medium mt-0.5">
+                    <div className="text-xs text-accent-blue-strong font-mono font-medium mt-0.5">
                       {jet.price} · {jet.loc}
                     </div>
                   </div>
@@ -144,14 +144,14 @@ export default function SavedAssetsModal({
                       onClose();
                       onSelectAsset?.(jet);
                     }}
-                    className="px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider rounded-lg bg-white text-black hover:bg-zinc-200 transition-all shadow-sm cursor-pointer"
+                    className="theme-modal-button px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider rounded-lg transition-all shadow-sm cursor-pointer"
                   >
                     Inspect
                   </button>
                   <button
                     type="button"
                     onClick={() => removeSaved(jet.id || jet.name)}
-                    className="px-2.5 py-1.5 text-xs text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all cursor-pointer"
+                    className="px-2.5 py-1.5 text-xs text-[var(--text-dim)] hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-all cursor-pointer"
                     title="Remove from saved"
                   >
                     Remove
@@ -163,12 +163,12 @@ export default function SavedAssetsModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-white/10 bg-white/[0.01] flex items-center justify-between text-xs text-zinc-500">
+        <div className="theme-modal-footer px-6 py-4 border-t flex items-center justify-between text-xs text-[var(--text-dim)]">
           <span>Private Client Portfolio Sync</span>
           <button
             type="button"
             onClick={onClose}
-            className="text-zinc-400 hover:text-white transition-colors"
+            className="text-[var(--text-dim)] hover:text-[var(--accent-blue)] transition-colors"
           >
             Dismiss
           </button>

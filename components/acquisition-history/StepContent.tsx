@@ -8,7 +8,7 @@ import type { LoiRecord } from "./types";
 
 function stageStatus(stepId: number, currentStep: number) {
   if (stepId < currentStep) return { label: "Completed", tone: "text-silver bg-white/[0.06]" };
-  if (stepId === currentStep) return { label: "In Progress", tone: "text-champagne bg-champagne/10" };
+  if (stepId === currentStep) return { label: "In Progress", tone: "text-accent-blue-strong bg-accent-blue-strong/10" };
   return { label: "Pending", tone: "text-silver-dim bg-white/[0.03]" };
 }
 
@@ -61,10 +61,10 @@ export default function StepContent({
             transition={{ duration: 0.22, ease: "easeOut" }}
           >
             <div className="flex items-center gap-2.5 mb-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-panel-2 border border-white/10 text-champagne">
+              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-panel-2 border border-white/10 text-accent-blue-strong">
                 <Icon size={13} />
               </div>
-              <h3 className="font-display text-lg sm:text-xl text-champagne">{step.label}</h3>
+              <h3 className="font-display text-lg sm:text-xl text-accent-blue-strong">{step.label}</h3>
               <span className={`ml-auto rounded-full px-2.5 py-0.5 text-[9px] font-mono uppercase tracking-wider ${status.tone}`}>
                 {status.label}
               </span>
@@ -104,14 +104,14 @@ export default function StepContent({
         <button
           onClick={onPrev}
           disabled={viewingStep === 1}
-          className="pointer-events-auto flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-panel/80 text-silver backdrop-blur transition hover:border-white/30 hover:text-champagne disabled:opacity-0"
+          className="pointer-events-auto flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-panel/80 text-silver backdrop-blur transition hover:border-white/30 hover:text-accent-blue-strong disabled:opacity-0"
         >
           <ChevronLeft size={13} />
         </button>
         <button
           onClick={onNext}
           disabled={viewingStep === steps.length}
-          className="pointer-events-auto flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-panel/80 text-silver backdrop-blur transition hover:border-white/30 hover:text-champagne disabled:opacity-0"
+          className="pointer-events-auto flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-panel/80 text-silver backdrop-blur transition hover:border-white/30 hover:text-accent-blue-strong disabled:opacity-0"
         >
           <ChevronRight size={13} />
         </button>

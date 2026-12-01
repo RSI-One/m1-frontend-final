@@ -1582,7 +1582,7 @@ function renderThreeDotMenu(row: AdminListingItem): string {
 }
 
 function renderFlagDot(r: ListingRecord): string {
-  const colorMap: Record<string, string> = { blue: '#70b5f9', red: '#ff5c5c', pink: '#e88fc4', yellow: '#f2c46d', green: '#3dd598' };
+  const colorMap: Record<string, string> = { blue: '#70b5f9', red: '#ff5c5c', pink: '#e88fc4', yellow: '#f59e0b', green: '#3dd598' };
   const hex = colorMap[r.flag || ''] || 'rgba(255,255,255,.2)';
   return `<span class="flag-swatch-dot" data-flag-item="${r.id}" style="width:10px;height:10px;border-radius:50%;background:${hex};display:inline-block" title="Flag color: ${r.flag || 'Default'}"></span>`;
 }
@@ -2189,7 +2189,7 @@ function openDocumentPreviewModal(doc: ListingDoc, assetName: string, listingId:
     </div>
     <div style="background:#08090d;border:1px solid var(--line);border-radius:12px;padding:32px;text-align:center;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center">
       <div style="font-size:42px;margin-bottom:12px">📑</div>
-      <h4 style="color:var(--gold);font-family:var(--display);font-size:22px">M1 CERTIFIED AVIATION AUDIT TRANSCRIPT</h4>
+      <h4 style="color:var(--accent-blue);font-family:var(--display);font-size:22px">M1 CERTIFIED AVIATION AUDIT TRANSCRIPT</h4>
       <p style="font-size:12.5px;color:var(--muted);max-width:460px;margin:8px 0 18px;line-height:1.6">
         Authenticated via M1 Vault Protocol. Issuing Authority: ${esc(doc.issuingAuthority || 'FAA Flight Standards FSDO')}. Uploaded on ${esc(doc.uploadDate)}.
       </p>

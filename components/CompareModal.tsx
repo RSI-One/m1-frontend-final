@@ -99,6 +99,9 @@ export default function CompareModal({
         >
           <motion.div
             className="compare-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Aircraft comparison"
             initial={{ scale: 0.96, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.96, opacity: 0 }}

@@ -17,7 +17,7 @@ export const sellerFairNews = [
   },
   {
     id: "n3",
-    theme: "beige",
+    theme: "silver",
     heading: "Global 7500 availability tightens",
     description:
       "Delivery positions for late-model 7500s remain scarce. Off-market conversations now account for a larger share of closed large-cabin trades.",
@@ -25,7 +25,7 @@ export const sellerFairNews = [
   },
   {
     id: "n4",
-    theme: "caramel",
+    theme: "navy",
     heading: "G650ER still the liquidity benchmark",
     description:
       "The G650ER continues to set the bid for ultra-long-range resales. Clean logbooks and recent 1C checks are commanding a measurable premium.",
