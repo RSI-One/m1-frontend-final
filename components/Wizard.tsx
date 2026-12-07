@@ -4,31 +4,37 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 import AssetCard from "./AssetCard";
-import CarouselRow from "./CarouselRow";
 import {
   cityOptions,
   sfAdditional,
   sfAlternative,
   sfFeatured,
+  sfSpecsFor,
 } from "../lib/data";
 import { SfItem } from "../lib/types";
 import {
   updateEAcquisitionSession,
-  getSessionMatches,
+  getEAcquisitionAssets,
   submitLead,
   EAcquisitionMatch,
   PlaneTypeEnum,
   UrgencyEnum,
 } from "../lib/api/eAcquisition";
 import { ApiError } from "../lib/api/client";
+import {
+  getEffectiveRangeNm,
+  groupFleetByImageAndRange,
+  mapMatchToSfItem,
+  ShowroomSfItem,
+} from "../lib/wizardHelpers";
 
 const planeCategories = [
+  "All Fleet",
+  "DIVIDER",
   "Light Jets",
   "Mid-Size",
   "Heavy Jets",
-  "DIVIDER",
-  "🚁 Helicopter",
-  "DIVIDER",
+  "Helicopter",
   "Long Range",
   "VIP Airliner",
   "Turboprop",
@@ -38,11 +44,27 @@ const planeCategoryToEnum: Record<string, PlaneTypeEnum> = {
   "Light Jets": "light_jet",
   "Mid-Size": "mid_size_jet",
   "Heavy Jets": "heavy_jet",
-  "🚁 Helicopter": "helicopter",
+  Helicopter: "helicopter",
   "Long Range": "long_range_jet",
   "VIP Airliner": "vip_airline",
   Turboprop: "turboprop",
 };
+
+const planeCategoryToLocalCat: Record<string, string> = {
+  "Light Jets": "Light Jet",
+  "Mid-Size": "Mid-Size Jet",
+  "Heavy Jets": "Heavy Jet",
+  Helicopter: "Helicopter",
+  "Long Range": "Long Range Jet",
+  "VIP Airliner": "VIP Airliner",
+  Turboprop: "Turboprop",
+};
+
+function parsePriceMillions(price?: string): number {
+  if (!price) return 0;
+  const match = price.match(/[\d.]+/);
+  return match ? parseFloat(match[0]) : 0;
+}
 function monthsToUrgencyEnum(months: number): UrgencyEnum {
   if (months <= 1) return "month_1";
   if (months <= 3) return "months_3";
@@ -50,28 +72,7 @@ function monthsToUrgencyEnum(months: number): UrgencyEnum {
   return "months_12";
 }
 
-
-function mapMatchToSfItem(match: EAcquisitionMatch): SfItem {
-  return {
-    name:
-      match.aircraft_name ||
-      [match.manufacturer, match.model, match.variant]
-        .filter(Boolean)
-        .join(" ") ||
-      "Unnamed Asset",
-    cat: match.manufacturer || "",
-    year: match.year_of_manufacture ?? 0,
-    image: match.thumbnail || "",
-  };
-}
 const wizTitles = ["Plane Type", "Budget", "Range", "Usage"];
-
-const wizSubtitles = [
-  "Choose the aircraft category that fits your mission",
-  "Set your acquisition budget — we'll match assets in range",
-  "Your route determines the minimum range requirement",
-  "Annual hours help us recommend the right utilization tier",
-];
 
 const SF_COMPARE_MAX = 4;
 const SF_COMPARE_MIN = 2;
@@ -92,21 +93,23 @@ export default function Wizard({
   onOpenCompare,
 }: WizardProps) {
   const [wstep, setWstep] = useState(0);
-  const [selectedPlane, setSelectedPlane] = useState("🚁 Helicopter");
-  const [budget, setBudget] = useState(20);
+  const [selectedPlane, setSelectedPlane] = useState("All Fleet");
+  const [budget, setBudget] = useState(80);
   const [usage, setUsage] = useState(200);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
 
-  const [pax, setPax] = useState(15);
-  const [year, setYear] = useState(10);
+  const [pax, setPax] = useState(6);
+  const [year, setYear] = useState(15);
   const [urgency, setUrgency] = useState(9);
+  const [gridPage, setGridPage] = useState(0);
 
   const [sfSelected, setSfSelected] = useState<SfItem[]>([]);
 
-  //  Backend integration state 
+  //  Backend integration state
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [matches, setMatches] = useState<EAcquisitionMatch[] | null>(null);
+  const [totalMatches, setTotalMatches] = useState<number | null>(null);
   const [matchesLoading, setMatchesLoading] = useState(false);
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [requiresAuth, setRequiresAuth] = useState(false);
@@ -150,60 +153,64 @@ export default function Wizard({
    
   }, []);
 
-  //  Sync answers to the backend session whenever they change 
+  //  Sync filters to the manufacturer Asset catalog + persist session progress
   useEffect(() => {
+    setGridPage(0);
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
     debounceRef.current = setTimeout(async () => {
       setSessionError(null);
+      setMatchesLoading(true);
+      const planeEnum = planeCategoryToEnum[selectedPlane] ?? null;
+
+      try {
+        const assetRes = await getEAcquisitionAssets({
+          plane_type: planeEnum,
+          budget_max: budget < 100 ? budget * 1_000_000 : null,
+          passengers: pax,
+          max_age_years: year < 50 ? year : null,
+          range_min_nm: from && to ? 3414 : null,
+          usage_hours_per_year: usage,
+          limit: 200,
+        });
+        setMatches(assetRes.results);
+        setTotalMatches(assetRes.total);
+      } catch (err) {
+        console.error(err);
+        setMatches(null);
+        setTotalMatches(null);
+      } finally {
+        setMatchesLoading(false);
+      }
+
+      // Persist session answers in the background (optional for guests)
       try {
         const res = await updateEAcquisitionSession({
           session_token: sessionToken,
           answers: {
-            plane_type: planeCategoryToEnum[selectedPlane] ?? null,
-            budget: budget * 1_000_000, 
+            plane_type: planeEnum,
+            budget: budget * 1_000_000,
             usage_hours_per_year: usage,
             range_from: from || null,
             range_to: to || null,
             passengers: pax,
             model_year_min: year,
-            urgency_weeks: urgency * 4, 
+            urgency_weeks: urgency * 4,
           },
         });
-
         const token = res.session_token ?? res.id;
-        setSessionToken(token);
+        if (token) setSessionToken(token);
         setRequiresAuth(false);
-
-        if (token) {
-          setMatchesLoading(true);
-          const results = await getSessionMatches(token);
-          setMatches(results);
-        }
       } catch (err) {
-        console.error(err);
         if (err instanceof ApiError && err.status === 401) {
-          // Guest visitor — backend requires a bearer token for this
-          // endpoint. Don't scare the user with a generic connection
-          // error; fall back to the static preview list instead and
-          // nudge them to sign in for personalized/live matches.
           setRequiresAuth(true);
-          setMatches(null);
-          setSessionError(
-            "Sign in to get live matches and save your acquisition session."
-          );
-        } else {
-          setSessionError("Doesn't connect with backend try again.");
         }
-      } finally {
-        setMatchesLoading(false);
       }
-    }, 700);
+    }, 350);
 
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-    
   }, [selectedPlane, budget, usage, from, to, pax, year, urgency]);
 
   const goPrev = () => {
@@ -215,8 +222,6 @@ export default function Wizard({
   const goNext = () => {
     if (wstep < 3) {
       setWstep(wstep + 1);
-    } else {
-      setWstep(0);
     }
   };
 
@@ -244,22 +249,67 @@ export default function Wizard({
 
   const isSelected = (name: string) =>
     sfSelected.some((item) => item.name === name);
-  const handleAssetClick = (item: SfItem) => {
-    toggleCompare(item);
+  const handleAssetOpen = (item: SfItem) => {
     onOpenAsset(item);
+  };
+  const getShowroomCardProps = (item: ShowroomSfItem) => {
+    const specs = sfSpecsFor(item);
+    const rangeVal = getEffectiveRangeNm(item);
+    const paxVal = item.passengerCapacity && item.passengerCapacity > 0 ? item.passengerCapacity : specs.passengers;
+    return {
+      displayName: item.year ? `${item.year} ${item.name}` : item.name,
+      meta: `${rangeVal.toLocaleString()} NM · ${paxVal} PAX`,
+      specs,
+    };
   };
 
   const rangeHint =
-    from && to ? "≈ 3,414 NM" : "Select both cities to calculate";
+    from && to ? "≈ 3,414 NM" : "Select cities";
 
   const liveMatches = matches?.map(mapMatchToSfItem) ?? null;
-  const featuredList = liveMatches ?? sfFeatured;
-  const alternativeList = sfAlternative; 
-  const additionalList = sfAdditional;
+  const usingLiveCatalog = liveMatches !== null;
+
+  const combinedFleet: ShowroomSfItem[] = [
+    ...sfFeatured.map((item) => ({ ...item, isCatalogAsset: true })),
+    ...sfAlternative.map((item) => ({ ...item, isCatalogAsset: true })),
+    ...sfAdditional.map((item) => ({ ...item, isCatalogAsset: true })),
+  ];
+
+  const currentYear = new Date().getFullYear();
+  const targetCat = planeCategoryToLocalCat[selectedPlane];
+
+  const categoryPool = targetCat
+    ? combinedFleet.filter((item) => item.cat === targetCat)
+    : combinedFleet;
+
+  const filteredLocalFleet = categoryPool.filter((item) => {
+    const specs = sfSpecsFor(item);
+    const priceM = parsePriceMillions(item.price || specs.price);
+    const age = item.year ? currentYear - item.year : 0;
+
+    const matchesBudget = budget >= 100 || priceM === 0 || priceM <= budget;
+    const matchesPax = specs.passengers >= pax;
+    const matchesYear = year >= 50 || (year === 0 ? age <= 1 : age <= year);
+
+    return matchesBudget && matchesPax && matchesYear;
+  });
+
+  const rawFleet: ShowroomSfItem[] = usingLiveCatalog
+    ? liveMatches
+    : filteredLocalFleet;
+  const visibleFleet: ShowroomSfItem[] = groupFleetByImageAndRange(rawFleet);
+  const matchedTotal = usingLiveCatalog ? (totalMatches ?? visibleFleet.length) : visibleFleet.length;
+  const pageSize = 8;
+  const totalPages = Math.max(1, Math.ceil(visibleFleet.length / pageSize));
+  const safeGridPage = Math.min(gridPage, totalPages - 1);
+  const displayedFleet = visibleFleet.slice(
+    safeGridPage * pageSize,
+    safeGridPage * pageSize + pageSize,
+  );
 
   async function handleSubmitLead() {
     if (!contactName || !contactEmail || !contactPhone) {
-      setLeadError("Name,email and password is compulsory.");
+      setLeadError("Please enter your full name, email address, and phone number.");
       return;
     }
 
@@ -294,228 +344,277 @@ export default function Wizard({
   }
 
   return (
-    <div className="wiz-card">
-      <div
-        className="wiz-top-progress"
-        style={{ width: `${((wstep + 1) / 4) * 100}%` }}
-      />
-
-      <div className="wizard-topbar">
-        <button type="button" className="wiz-back-btn" onClick={onBack}>
-          ← Back
+    <div className="wiz-layout">
+      <div className="wiz-go-back-row">
+        <button type="button" className="wiz-go-back-btn" onClick={onBack}>
+          ← Go Back
         </button>
+      </div>
 
-        <div className="wizard-progress">
-          {[0, 1, 2, 3].map((index) => (
-            <span
-              key={index}
-              className={index === wstep ? "wiz-dot active" : "wiz-dot"}
-            />
-          ))}
+      {/* Card 1: Title -> Line statement -> 4 Steps -> Filter buttons */}
+      <div className="wiz-hero-banner">
+        <div
+          className="wiz-top-progress"
+          style={{ width: `${((wstep + 1) / 4) * 100}%` }}
+        />
+
+        {/* Glowing aircraft cabin schematic blueprint (brushed metallic silver) */}
+        <svg
+          className="wiz-blueprint-bg"
+          viewBox="0 0 820 320"
+          fill="none"
+          aria-hidden="true"
+        >
+          <g opacity="0.58" stroke="rgba(210, 224, 242, 0.38)" strokeWidth="1.1">
+            <path d="M295 118 L435 12 L485 12 L410 118" />
+            <path d="M295 202 L435 308 L485 308 L410 202" />
+            <path d="M620 132 L725 48 L758 48 L700 132" />
+            <path d="M620 188 L725 272 L758 272 L700 188" />
+            <rect x="520" y="92" width="84" height="24" rx="8" />
+            <rect x="520" y="204" width="84" height="24" rx="8" />
+            <path d="M44 160 C44 128, 118 118, 195 118 L575 118 C640 118, 706 142, 738 160 C706 178, 640 202, 575 202 L195 202 C118 202, 44 192, 44 160 Z" />
+            <path d="M88 160 L124 134 L156 134 L144 160 L156 186 L124 186 Z" />
+          </g>
+          <g stroke="rgba(222, 232, 246, 0.52)" strokeWidth="1.15">
+            <line x1="185" y1="126" x2="185" y2="194" />
+            <line x1="255" y1="126" x2="255" y2="194" />
+            <line x1="395" y1="126" x2="395" y2="194" />
+            <line x1="515" y1="126" x2="515" y2="194" />
+            <rect x="274" y="132" width="22" height="17" rx="3" />
+            <rect x="314" y="132" width="22" height="17" rx="3" />
+            <rect x="354" y="132" width="22" height="17" rx="3" />
+            <rect x="274" y="171" width="22" height="17" rx="3" />
+            <rect x="314" y="171" width="22" height="17" rx="3" />
+            <rect x="354" y="171" width="22" height="17" rx="3" />
+            <rect x="415" y="133" width="46" height="18" rx="3" />
+            <rect x="415" y="169" width="46" height="18" rx="3" />
+            <rect x="472" y="138" width="28" height="44" rx="4" />
+            <rect x="530" y="134" width="66" height="22" rx="4" />
+            <rect x="530" y="164" width="66" height="22" rx="4" />
+          </g>
+        </svg>
+
+        {/* 1. Title & 2. Line statement */}
+        <div className="wizard-header-meta">
+          <h1 className="wizard-heading-inline">Match Your Jet</h1>
+          <p className="wizard-subtitle">
+            Select your mission criteria · Compare recommended aircraft models
+          </p>
         </div>
 
-        <span className="wizard-counter">{wstep + 1} / 4</span>
+        {/* 3. 4 Steps */}
+        <div className="wiz-steps-row">
+          <div className="wiz-step-tabs" role="tablist" aria-label="Match Your Jet Steps">
+            {wizTitles.map((title, index) => (
+              <button
+                key={title}
+                type="button"
+                role="tab"
+                aria-selected={index === wstep}
+                className={`wiz-step-tab ${index === wstep ? "active" : ""}`}
+                onClick={() => setWstep(index)}
+              >
+                <span className="wiz-step-num">0{index + 1}</span>
+                <span>{title}</span>
+              </button>
+            ))}
+          </div>
 
-        <span className="wizard-heading-inline">{wizTitles[wstep]}</span>
+          <div className="wiz-arrows">
+            <button
+              type="button"
+              aria-label="Previous step"
+              className={
+                wstep === 0 ? "wiz-arrow-btn prev disabled" : "wiz-arrow-btn prev"
+              }
+              onClick={goPrev}
+            >
+              ‹
+            </button>
 
-        <div className="wiz-arrows">
-          <button
-            type="button"
-            className={
-              wstep === 0 ? "wiz-arrow-btn prev disabled" : "wiz-arrow-btn prev"
-            }
-            onClick={goPrev}
-          >
-            ‹
-          </button>
+            <button
+              type="button"
+              aria-label="Next step"
+              disabled={wstep >= 3}
+              className={
+                wstep >= 3 ? "wiz-arrow-btn next disabled" : "wiz-arrow-btn next"
+              }
+              onClick={goNext}
+            >
+              ›
+            </button>
+          </div>
+        </div>
 
-          <button type="button" className="wiz-arrow-btn next" onClick={goNext}>
-            ›
-          </button>
+        {/* 4. Filter buttons / active step controls */}
+        <div className="wiz-controls-stage">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={wstep}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+            >
+              {wstep === 0 && (
+                <div>
+                  <div className="plane-buttons-light">
+                    {planeCategories.map((category, index) =>
+                      category === "DIVIDER" ? (
+                        <div className="plane-divider-light" key={`divider-${index}`} />
+                      ) : (
+                        <button
+                          type="button"
+                          key={category}
+                          className={
+                            selectedPlane === category
+                              ? "plane-chip-light selected"
+                              : "plane-chip-light"
+                          }
+                          onClick={() => setSelectedPlane(category)}
+                        >
+                          <span>{category}</span>
+                        </button>
+                      ),
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {wstep === 1 && (
+                <div>
+                  <div className="wiz-slider-row-light">
+                    <span className="wiz-slider-label-light">
+                      Maximum Budget
+                    </span>
+
+                    <div className="wiz-amount-box-light">
+                      <span className="prefix">$</span>
+                      <input
+                        type="number"
+                        value={budget}
+                        onChange={(event) =>
+                          setBudget(Number(event.target.value) || 0)
+                        }
+                      />
+                      <span className="suffix">M</span>
+                    </div>
+                  </div>
+
+                  <input
+                    type="range"
+                    className="wiz-range-light"
+                    min={1}
+                    max={100}
+                    value={budget}
+                    onChange={(event) => setBudget(Number(event.target.value))}
+                    style={{
+                      background: `linear-gradient(90deg, var(--wiz-slider-fill) ${paintPct(budget, 1, 100)}%, var(--line-2) ${paintPct(budget, 1, 100)}%)`,
+                    }}
+                  />
+
+                  <div className="wiz-ticks-light">
+                    <span>$1M</span>
+                    <span>$15M</span>
+                    <span>$35M</span>
+                    <span>$50M</span>
+                    <span>$100M+</span>
+                  </div>
+                </div>
+              )}
+
+              {wstep === 2 && (
+                <div>
+                  <div className="wiz-range-fields-light">
+                    <input
+                      type="text"
+                      placeholder="Departure city..."
+                      list="cityOptions"
+                      autoComplete="off"
+                      value={from}
+                      onChange={(event) => setFrom(event.target.value)}
+                    />
+
+                    <span className="wiz-range-arrow">→</span>
+
+                    <input
+                      type="text"
+                      placeholder="Destination city..."
+                      list="cityOptions"
+                      autoComplete="off"
+                      value={to}
+                      onChange={(event) => setTo(event.target.value)}
+                    />
+
+                    <span className="wiz-range-hint">{rangeHint}</span>
+                  </div>
+
+                  <datalist id="cityOptions">
+                    {cityOptions.map((city) => (
+                      <option value={city} key={city} />
+                    ))}
+                  </datalist>
+                </div>
+              )}
+
+              {wstep === 3 && (
+                <div>
+                  <div className="wiz-slider-row-light">
+                    <span className="wiz-slider-label-light">
+                      Flight Hours / Year
+                    </span>
+
+                    <div className="wiz-amount-box-light">
+                      <input
+                        type="number"
+                        value={usage}
+                        onChange={(event) =>
+                          setUsage(Number(event.target.value) || 0)
+                        }
+                      />
+                      <span className="suffix">hrs</span>
+                    </div>
+                  </div>
+
+                  <input
+                    type="range"
+                    className="wiz-range-light"
+                    min={0}
+                    max={1500}
+                    value={usage}
+                    onChange={(event) => setUsage(Number(event.target.value))}
+                    style={{
+                      background: `linear-gradient(90deg, var(--wiz-slider-fill) ${paintPct(usage, 0, 1500)}%, var(--line-2) ${paintPct(usage, 0, 1500)}%)`,
+                    }}
+                  />
+
+                  <div className="wiz-ticks-light">
+                    <span>50 hrs</span>
+                    <span>750 hrs</span>
+                    <span>1,500 hrs</span>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+
+          {sessionError && !requiresAuth && (
+            <div className="wiz-status-banner" style={{ color: "var(--danger)" }}>
+              <span>{sessionError}</span>
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="wizard-subtitle">{wizSubtitles[wstep]}</div>
-
-      <div className="wiz-divider" />
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={wstep}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          {wstep === 0 && (
-            <div>
-              <div className="cat-label">Select aircraft category:</div>
-
-              <div className="plane-buttons-light">
-                {planeCategories.map((category, index) =>
-                  category === "DIVIDER" ? (
-                    <div className="plane-divider-light" key={`divider-${index}`} />
-                  ) : (
-                    <button
-                      type="button"
-                      key={category}
-                      className={
-                        selectedPlane === category
-                          ? "plane-chip-light selected"
-                          : "plane-chip-light"
-                      }
-                      onClick={() => setSelectedPlane(category)}
-                    >
-                      {category}
-                    </button>
-                  ),
-                )}
-              </div>
-            </div>
-          )}
-
-          {wstep === 1 && (
-            <div>
-              <div className="wiz-slider-row-light">
-                <span className="wiz-slider-label-light">
-                  Budget range (USD millions):
-                </span>
-
-                <div className="wiz-amount-box-light">
-                  <span className="prefix">$</span>
-                  <input
-                    type="number"
-                    value={budget}
-                    onChange={(event) =>
-                      setBudget(Number(event.target.value) || 0)
-                    }
-                  />
-                  <span className="suffix">M</span>
-                </div>
-              </div>
-
-              <input
-                type="range"
-                className="wiz-range-light"
-                min={1}
-                max={100}
-                value={budget}
-                onChange={(event) => setBudget(Number(event.target.value))}
-                style={{
-                  background: `linear-gradient(90deg, #1a1c22 ${paintPct(budget, 1, 100)}%, rgba(0,0,0,0.12) ${paintPct(budget, 1, 100)}%)`,
-                }}
-              />
-
-              <div className="wiz-ticks-light">
-                <span>$1M · Entry</span>
-                <span>$7.5M</span>
-                <span>$15M</span>
-                <span>$35M</span>
-                <span>$50M</span>
-                <span>$100M+</span>
-              </div>
-            </div>
-          )}
-
-          {wstep === 2 && (
-            <div>
-              <div className="wiz-range-fields-light">
-                <span className="route-label">Route:</span>
-
-                <input
-                  type="text"
-                  placeholder="Departure city..."
-                  list="cityOptions"
-                  autoComplete="off"
-                  value={from}
-                  onChange={(event) => setFrom(event.target.value)}
-                />
-
-                <span className="wiz-range-arrow">→</span>
-
-                <input
-                  type="text"
-                  placeholder="Destination city..."
-                  list="cityOptions"
-                  autoComplete="off"
-                  value={to}
-                  onChange={(event) => setTo(event.target.value)}
-                />
-
-                <span className="wiz-range-hint">{rangeHint}</span>
-              </div>
-
-              <datalist id="cityOptions">
-                {cityOptions.map((city) => (
-                  <option value={city} key={city} />
-                ))}
-              </datalist>
-            </div>
-          )}
-
-          {wstep === 3 && (
-            <div>
-              <div className="wiz-slider-row-light">
-                <span className="wiz-slider-label-light">
-                  Estimated flight hours per year:
-                </span>
-
-                <div className="wiz-amount-box-light">
-                  <input
-                    type="number"
-                    value={usage}
-                    onChange={(event) =>
-                      setUsage(Number(event.target.value) || 0)
-                    }
-                  />
-                  <span className="suffix">hrs/yr</span>
-                </div>
-              </div>
-
-              <input
-                type="range"
-                className="wiz-range-light"
-                min={0}
-                max={1500}
-                value={usage}
-                onChange={(event) => setUsage(Number(event.target.value))}
-                style={{
-                  background: `linear-gradient(90deg, #1a1c22 ${paintPct(usage, 0, 1500)}%, rgba(0,0,0,0.12) ${paintPct(usage, 0, 1500)}%)`,
-                }}
-              />
-
-              <div className="wiz-ticks-light">
-                <span>50 hrs · Occasional</span>
-                <span>750 hrs</span>
-                <span>1,500 hrs · Heavy</span>
-              </div>
-            </div>
-          )}
-        </motion.div>
-      </AnimatePresence>
-
-      {sessionError && (
-        <div
-          className="wiz-error-text"
-          style={{
-            color: requiresAuth ? "var(--muted-2, #666)" : "#c0392b",
-            marginTop: 8,
-          }}
-        >
-          {sessionError}
-        </div>
-      )}
-
-      {/* Always-visible asset preview */}
-      <div className="wiz-refine-divider" />
-
+      {/* Middle Row: Left Filters + Request Bespoke Sourcing Column + Jet Showcase Grid */}
       <div className="assets-body wiz-assets-preview">
-        <div className="assets-sidebar">
+        <div className="wiz-left-column">
+          <div className="assets-sidebar">
           <div className="side-filter">
             <div className="side-filter-label">
               Passengers
               <span className="side-filter-value">
-                {pax === 100 ? "100+" : pax}
+                {pax === 100 ? "100+" : `${pax}+`}
               </span>
             </div>
 
@@ -527,7 +626,7 @@ export default function Wizard({
               value={pax}
               onChange={(event) => setPax(Number(event.target.value))}
               style={{
-                background: `linear-gradient(90deg, #1a1c22 ${paintPct(pax, 2, 100)}%, rgba(0,0,0,0.12) ${paintPct(pax, 2, 100)}%)`,
+                background: `linear-gradient(90deg, var(--wiz-slider-fill) ${paintPct(pax, 2, 100)}%, var(--line-2) ${paintPct(pax, 2, 100)}%)`,
               }}
             />
 
@@ -553,7 +652,7 @@ export default function Wizard({
               value={year}
               onChange={(event) => setYear(Number(event.target.value))}
               style={{
-                background: `linear-gradient(90deg, #1a1c22 ${paintPct(year, 0, 50)}%, rgba(0,0,0,0.12) ${paintPct(year, 0, 50)}%)`,
+                background: `linear-gradient(90deg, var(--wiz-slider-fill) ${paintPct(year, 0, 50)}%, var(--line-2) ${paintPct(year, 0, 50)}%)`,
               }}
             />
 
@@ -567,7 +666,7 @@ export default function Wizard({
             <div className="side-filter-label">
               Urgency
               <span className="side-filter-value">
-                {urgency} month{urgency === 1 ? "" : "s"}
+                {urgency} mo
               </span>
             </div>
 
@@ -579,138 +678,164 @@ export default function Wizard({
               value={urgency}
               onChange={(event) => setUrgency(Number(event.target.value))}
               style={{
-                background: `linear-gradient(90deg, #1a1c22 ${paintPct(urgency, 1, 12)}%, rgba(0,0,0,0.12) ${paintPct(urgency, 1, 12)}%)`,
+                background: `linear-gradient(90deg, var(--wiz-slider-fill) ${paintPct(urgency, 1, 12)}%, var(--line-2) ${paintPct(urgency, 1, 12)}%)`,
               }}
             />
 
             <div className="side-filter-labels">
-              <span>1 month</span>
-              <span>12 months</span>
+              <span>1 mo</span>
+              <span>12 mo</span>
             </div>
           </div>
 
-          <button
-            type="button"
-            className="btn-sharp btn-silver"
-            disabled={sfSelected.length < SF_COMPARE_MIN}
-            style={{
-              opacity: sfSelected.length < SF_COMPARE_MIN ? 0.55 : 1,
-              cursor:
-                sfSelected.length < SF_COMPARE_MIN ? "not-allowed" : "pointer",
-            }}
-            onClick={() => onOpenCompare(sfSelected)}
-          >
-            ⧉ Compare
-            {sfSelected.length ? ` (${sfSelected.length}/${SF_COMPARE_MAX})` : ""}
-          </button>
+          <div className="wiz-compare-tray">
+            <button
+              type="button"
+              className="btn-sharp btn-dark-active"
+              disabled={sfSelected.length < SF_COMPARE_MIN}
+              style={{
+                opacity: sfSelected.length < SF_COMPARE_MIN ? 0.45 : 1,
+                cursor:
+                  sfSelected.length < SF_COMPARE_MIN ? "not-allowed" : "pointer",
+              }}
+              onClick={() => onOpenCompare(sfSelected)}
+            >
+              Compare
+              {sfSelected.length ? ` (${sfSelected.length}/${SF_COMPARE_MAX})` : ""}
+            </button>
+          </div>
+          </div>
+
+          {/* Card 3: Request Bespoke Sourcing docked directly beneath filters */}
+          {!leadSubmitted ? (
+            <div className="wiz-lead-card">
+              <div className="wiz-lead-head">
+                <h4>Request Bespoke Sourcing</h4>
+              </div>
+
+              <div className="wiz-lead-grid">
+                <input
+                  type="text"
+                  className="wiz-lead-input"
+                  placeholder="Full name"
+                  value={contactName}
+                  onChange={(event) => setContactName(event.target.value)}
+                />
+                <input
+                  type="email"
+                  className="wiz-lead-input"
+                  placeholder="Email address"
+                  value={contactEmail}
+                  onChange={(event) => setContactEmail(event.target.value)}
+                />
+                <input
+                  type="tel"
+                  className="wiz-lead-input"
+                  placeholder="Phone number"
+                  value={contactPhone}
+                  onChange={(event) => setContactPhone(event.target.value)}
+                />
+                <button
+                  type="button"
+                  className="btn-sharp btn-dark-active"
+                  disabled={leadSubmitting}
+                  onClick={handleSubmitLead}
+                >
+                  {leadSubmitting ? "Submitting..." : "Get Matched →"}
+                </button>
+              </div>
+
+              {leadError && (
+                <div style={{ color: "var(--danger)", fontSize: 12 }}>{leadError}</div>
+              )}
+            </div>
+          ) : (
+            <div
+              className="wiz-status-banner"
+              style={{ color: "var(--success)", borderColor: "rgba(61, 213, 152, 0.35)" }}
+            >
+              <span>Request received — an M1 acquisition advisor will contact you shortly.</span>
+            </div>
+          )}
         </div>
 
         <div className="wiz-assets-lists">
-          {matchesLoading && (
-            <div style={{ padding: "8px 0", opacity: 0.7 }}>
-              Matches are being updated...
+          <div className="wiz-showcase-section">
+            <div className="wiz-showcase-section-head">
+              <h3>
+                {matchedTotal} Matching Aircraft {matchedTotal === 1 ? "Model" : "Models"}
+              </h3>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                {matchesLoading && (
+                  <span className="wiz-updating-label">Filtering…</span>
+                )}
+                {totalPages > 1 && (
+                  <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    <button
+                      type="button"
+                      aria-label="Previous aircraft page"
+                      className="wiz-arrow-btn"
+                      disabled={safeGridPage === 0}
+                      onClick={() => setGridPage((p) => Math.max(0, p - 1))}
+                      style={{ opacity: safeGridPage === 0 ? 0.35 : 1 }}
+                    >
+                      ‹
+                    </button>
+                    <span className="wiz-updating-label">
+                      {safeGridPage + 1} / {totalPages}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Next aircraft page"
+                      className="wiz-arrow-btn"
+                      disabled={safeGridPage >= totalPages - 1}
+                      onClick={() => setGridPage((p) => Math.min(totalPages - 1, p + 1))}
+                      style={{ opacity: safeGridPage >= totalPages - 1 ? 0.35 : 1 }}
+                    >
+                      ›
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
-          )}
 
-          <CarouselRow title="Featured" small headClassName="assets-header">
-            {featuredList.map((item) => (
-              <AssetCard
-                key={item.name}
-                name={item.name}
-                cat={item.cat}
-                year={item.year}
-                image={item.image}
-                small
-                minimal
-                selected={isSelected(item.name)}
-                onClick={() => handleAssetClick(item)}
-              />
-            ))}
-          </CarouselRow>
-
-          <CarouselRow title="Alternative Options" small>
-            {alternativeList.map((item) => (
-              <AssetCard
-                key={item.name}
-                name={item.name}
-                cat={item.cat}
-                year={item.year}
-                image={item.image}
-                small
-                minimal
-                selected={isSelected(item.name)}
-                onClick={() => handleAssetClick(item)}
-              />
-            ))}
-          </CarouselRow>
-
-          <CarouselRow title="Additional Selection" small>
-            {additionalList.map((item) => (
-              <AssetCard
-                key={item.name}
-                name={item.name}
-                cat={item.cat}
-                year={item.year}
-                image={item.image}
-                small
-                minimal
-                selected={isSelected(item.name)}
-                onClick={() => handleAssetClick(item)}
-              />
-            ))}
-          </CarouselRow>
+            {displayedFleet.length === 0 ? (
+              <div
+                style={{
+                  padding: "48px 16px",
+                  textAlign: "center",
+                  color: "var(--text-dim)",
+                  fontSize: 13,
+                }}
+              >
+                No aircraft models match these filters.
+              </div>
+            ) : (
+              <div className="wiz-showcase-grid">
+                {displayedFleet.map((item) => {
+                  const info = getShowroomCardProps(item);
+                  return (
+                    <AssetCard
+                      key={item.id || item.name}
+                      name={info.displayName}
+                      cat={item.cat}
+                      year={item.year}
+                      image={item.image}
+                      small
+                      minimal
+                      showMetaInMinimal
+                      metaOverride={info.meta}
+                      selected={isSelected(item.name)}
+                      onToggleCompare={() => toggleCompare(item)}
+                      onClick={() => handleAssetOpen(item)}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </div>
-
-      {/* Contact + lead submission — always shown (session token is optional,
-          since guest visitors won't have one until backend allows it). */}
-      {!leadSubmitted && (
-        <div className="wiz-lead-form" style={{ marginTop: 24 }}>
-          <div className="wiz-divider" />
-          <div className="cat-label">Add your credentials:</div>
-
-          <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
-            <input
-              type="text"
-              placeholder="Full name"
-              value={contactName}
-              onChange={(event) => setContactName(event.target.value)}
-            />
-            <input
-              type="email"
-              placeholder="Email"
-              value={contactEmail}
-              onChange={(event) => setContactEmail(event.target.value)}
-            />
-            <input
-              type="tel"
-              placeholder="Phone number"
-              value={contactPhone}
-              onChange={(event) => setContactPhone(event.target.value)}
-            />
-          </div>
-
-          {leadError && (
-            <div style={{ color: "#c0392b", marginTop: 8 }}>{leadError}</div>
-          )}
-
-          <button
-            type="button"
-            className="btn-sharp btn-silver"
-            style={{ marginTop: 12 }}
-            disabled={leadSubmitting}
-            onClick={handleSubmitLead}
-          >
-            {leadSubmitting ? "Submitting..." : "Get Matched"}
-          </button>
-        </div>
-      )}
-
-      {leadSubmitted && (
-        <div style={{ marginTop: 24, color: "#2e7d32" }}>
-          Thankyou! our team contact you soon.
-        </div>
-      )}
     </div>
   );
 }

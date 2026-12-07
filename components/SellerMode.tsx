@@ -413,7 +413,7 @@ export default function SellerMode({
               style={{
                 width: "1px",
                 height: "16px",
-                backgroundColor: "rgba(107, 99, 73, 0.35)",
+                backgroundColor: "var(--hairline)",
                 margin: "0 2px",
                 flexShrink: 0,
               }}
@@ -431,13 +431,13 @@ export default function SellerMode({
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                background: filterDrawerOpen ? "rgba(42, 37, 23, 0.15)" : "transparent",
+                background: filterDrawerOpen ? "var(--accent-blue-soft)" : "transparent",
                 border: "none",
                 outline: "none",
                 cursor: "pointer",
                 padding: "4px 6px",
                 borderRadius: "999px",
-                color: filterDrawerOpen || isFilterActive ? "#1a1710" : "#6b6349",
+                color: filterDrawerOpen || isFilterActive ? "var(--accent-blue-strong)" : "var(--text-dim)",
                 transition: "all .18s ease",
                 flexShrink: 0,
                 position: "relative",
@@ -472,7 +472,7 @@ export default function SellerMode({
                     width: 6,
                     height: 6,
                     borderRadius: "50%",
-                    backgroundColor: "#d6ad5c",
+                    backgroundColor: "var(--accent-blue-strong)",
                   }}
                 />
               )}

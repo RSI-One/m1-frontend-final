@@ -187,7 +187,7 @@ function FlagDot({ flag }: { flag?: string }) {
     blue: '#70b5f9',
     red: '#ff5c5c',
     pink: '#e88fc4',
-    yellow: '#f2c46d',
+    yellow: '#f59e0b',
     green: '#3dd598',
   };
   const color = colorMap[flag || ''] || 'rgba(255,255,255,.15)';

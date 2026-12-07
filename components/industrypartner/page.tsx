@@ -246,7 +246,7 @@ function PageInner() {
                 </div>
               ) : (
                 newJets.map((jet, index) => {
-                  const themes = ["purple", "pink", "teal", "coral", "caramel"] as const;
+                  const themes = ["purple", "pink", "teal", "coral", "navy"] as const;
                   const theme = themes[index % themes.length];
                   return (
                     <AssetCard

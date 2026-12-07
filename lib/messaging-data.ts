@@ -31,7 +31,7 @@ export const initialConversations: MpConversation[] = [
   },
   {
     id: "c2", name: "Marcus Lindqvist", role: "Feadship Yacht Sales", initials: "ML",
-    color: "#e0a458", online: false, lastActive: "Active 3h ago", tab: "focused", time: "1h", unread: 0,
+    color: "#4f83e8", online: false, lastActive: "Active 3h ago", tab: "focused", time: "1h", unread: 0,
     messages: [
       { from: "them", text: "Sea trial for the Sabrewing is confirmed for next Thursday out of Rotterdam.", time: "Yesterday 4:40 PM" },
       { from: "me", text: "Perfect, I'll have the buyer's captain fly in Wednesday night.", time: "Yesterday 5:02 PM" },

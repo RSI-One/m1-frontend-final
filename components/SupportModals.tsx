@@ -178,12 +178,12 @@ export default function SupportModals({ modalType, onClose }: SupportModalsProps
   };
 
   return (
-    <div className="fixed inset-0 z-[999] flex items-center justify-center p-4 backdrop-blur-md bg-black/40">
-      <div className="relative w-full max-w-[480px] bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col">
+    <div className="theme-modal-backdrop fixed inset-0 z-[999] flex items-center justify-center p-4">
+      <div className="theme-modal relative w-full max-w-[480px] rounded-2xl overflow-hidden flex flex-col">
         {/* Close button */}
         <button
           onClick={handleClose}
-          className="absolute top-4 right-4 text-gray-500 hover:text-black transition-colors"
+          className="theme-modal-close absolute top-4 right-4 rounded-full p-1 transition-colors"
           aria-label="Close"
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -196,60 +196,60 @@ export default function SupportModals({ modalType, onClose }: SupportModalsProps
           <div className="p-8">
             {reportState === "form" ? (
               <>
-                <h2 className="text-2xl font-bold text-black mb-6">Report a Problem</h2>
+                <h2 className="text-2xl font-bold text-[var(--text)] mb-6">Report a Problem</h2>
 
                 <div className="space-y-5">
                   <div>
-                    <label className="block text-black font-semibold mb-2">Problem Type</label>
+                    <label className="block text-[var(--text)] font-semibold mb-2">Problem Type</label>
                     <div className="relative">
                       <select
                         value={reportProblemType}
                         onChange={(e) => setReportProblemType(e.target.value)}
-                        className="w-full bg-[#f4f5f7] border border-gray-200 text-black rounded-lg px-4 py-3 appearance-none focus:outline-none focus:border-gray-400"
+                        className="w-full bg-[var(--panel-2)] border border-[var(--hairline)] text-[var(--text)] rounded-lg px-4 py-3 appearance-none focus:outline-none focus:border-[var(--accent-blue)]"
                       >
                         <option value="">Select type...</option>
                         <option value="technical">Technical Issue</option>
                         <option value="account">Account Issue</option>
                         <option value="other">Other</option>
                       </select>
-                      <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-black">
+                      <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-[var(--text-dim)]">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
                       </div>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-black font-semibold mb-2">Problem Category</label>
+                    <label className="block text-[var(--text)] font-semibold mb-2">Problem Category</label>
                     <div className="relative">
                       <select
                         value={reportCategory}
                         onChange={(e) => setReportCategory(e.target.value)}
-                        className="w-full bg-[#f4f5f7] border border-gray-200 text-black rounded-lg px-4 py-3 appearance-none focus:outline-none focus:border-gray-400"
+                        className="w-full bg-[var(--panel-2)] border border-[var(--hairline)] text-[var(--text)] rounded-lg px-4 py-3 appearance-none focus:outline-none focus:border-[var(--accent-blue)]"
                       >
                         <option value="">Select category...</option>
                         <option value="website">User Interface</option>
                         <option value="bug">Data loading</option>
                         <option value="performance">Performance</option>
                       </select>
-                      <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-black">
+                      <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-[var(--text-dim)]">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
                       </div>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-black font-semibold mb-2">Problem Description</label>
+                    <label className="block text-[var(--text)] font-semibold mb-2">Problem Description</label>
                     <textarea
                       value={reportDescription}
                       onChange={(e) => setReportDescription(e.target.value)}
-                      className="w-full bg-[#f4f5f7] border border-gray-200 text-black rounded-lg px-4 py-3 min-h-[120px] resize-none focus:outline-none focus:border-gray-400"
+                      className="w-full bg-[var(--panel-2)] border border-[var(--hairline)] text-[var(--text)] rounded-lg px-4 py-3 min-h-[120px] resize-none focus:outline-none focus:border-[var(--accent-blue)] placeholder:text-[var(--text-dim)]"
                       placeholder="Describe your problem..."
                     ></textarea>
                   </div>
 
                   <div>
-                    <label className="block text-black font-semibold mb-2">Problem Picture</label>
-                    <label className="flex items-center justify-center gap-2 w-full bg-[#f4f5f7] border border-dashed border-gray-300 text-black rounded-lg px-4 py-4 cursor-pointer hover:bg-gray-100 transition-colors">
+                    <label className="block text-[var(--text)] font-semibold mb-2">Problem Picture</label>
+                    <label className="flex items-center justify-center gap-2 w-full bg-[var(--panel-2)] border border-dashed border-[var(--hairline)] text-[var(--text)] rounded-lg px-4 py-4 cursor-pointer hover:bg-[var(--panel)] transition-colors">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                       <span className="font-medium">
                         {reportFile ? reportFile.name : "Upload Picture"}
@@ -270,7 +270,7 @@ export default function SupportModals({ modalType, onClose }: SupportModalsProps
                   <button
                     onClick={submitReport}
                     disabled={reportSubmitting}
-                    className="w-full bg-black text-white font-bold py-4 rounded-lg mt-4 hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full bg-[var(--accent-blue)] text-white font-bold py-4 rounded-lg mt-4 hover:bg-[var(--accent-blue)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {reportSubmitting ? "Submitting..." : "Report"}
                   </button>
@@ -281,10 +281,10 @@ export default function SupportModals({ modalType, onClose }: SupportModalsProps
                 <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
                   <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </div>
-                <h3 className="text-xl font-bold text-black mb-2">Your problem has been reported</h3>
-                <p className="text-gray-600 mb-6">Your ticket number is</p>
-                <div className="text-3xl font-black text-black mb-8">{reportToken}</div>
-                <p className="text-black font-medium mb-8">We will update you shortly.</p>
+                <h3 className="text-xl font-bold text-[var(--text)] mb-2">Your problem has been reported</h3>
+                <p className="text-[var(--text-dim)] mb-6">Your ticket number is</p>
+                <div className="text-3xl font-black text-[var(--text)] mb-8">{reportToken}</div>
+                <p className="text-[var(--text)] font-medium mb-8">We will update you shortly.</p>
               </div>
             )}
           </div>
@@ -294,15 +294,15 @@ export default function SupportModals({ modalType, onClose }: SupportModalsProps
           <div className="p-8">
             {supportState === "form" && (
               <>
-                <h2 className="text-2xl font-bold text-black mb-6">Get Support</h2>
+                <h2 className="text-2xl font-bold text-[var(--text)] mb-6">Get Support</h2>
                 <div className="space-y-5">
                   <div>
-                    <label className="block text-black font-semibold mb-2">Support Needed For</label>
+                    <label className="block text-[var(--text)] font-semibold mb-2">Support Needed For</label>
                     <div className="relative">
                       <select
                         value={supportReason}
                         onChange={(e) => setSupportReason(e.target.value)}
-                        className="w-full bg-[#f4f5f7] border border-gray-200 text-black rounded-lg px-4 py-3 appearance-none focus:outline-none focus:border-gray-400"
+                        className="w-full bg-[var(--panel-2)] border border-[var(--hairline)] text-[var(--text)] rounded-lg px-4 py-3 appearance-none focus:outline-none focus:border-[var(--accent-blue)]"
                       >
                         <option value="">Select reason...</option>
                         <optgroup label="Problems / Issues">
@@ -320,18 +320,18 @@ export default function SupportModals({ modalType, onClose }: SupportModalsProps
                           <option value="assistance">Need assistance with the platform</option>
                         </optgroup>
                       </select>
-                      <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-black">
+                      <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-[var(--text-dim)]">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
                       </div>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-black font-semibold mb-2">Description</label>
+                    <label className="block text-[var(--text)] font-semibold mb-2">Description</label>
                     <textarea
                       value={supportDescription}
                       onChange={(e) => setSupportDescription(e.target.value)}
-                      className="w-full bg-[#f4f5f7] border border-gray-200 text-black rounded-lg px-4 py-3 min-h-[160px] resize-none focus:outline-none focus:border-gray-400"
+                      className="w-full bg-[var(--panel-2)] border border-[var(--hairline)] text-[var(--text)] rounded-lg px-4 py-3 min-h-[160px] resize-none focus:outline-none focus:border-[var(--accent-blue)] placeholder:text-[var(--text-dim)]"
                       placeholder="Describe how we can help you..."
                     ></textarea>
                   </div>
@@ -342,7 +342,7 @@ export default function SupportModals({ modalType, onClose }: SupportModalsProps
 
                   <button
                     onClick={proceedSupport}
-                    className="w-full bg-black text-white font-bold py-4 rounded-lg mt-4 hover:bg-gray-800 transition-colors"
+                    className="w-full bg-[var(--accent-blue)] text-white font-bold py-4 rounded-lg mt-4 hover:bg-[var(--accent-blue)] transition-colors"
                   >
                     Get Support
                   </button>
@@ -352,7 +352,7 @@ export default function SupportModals({ modalType, onClose }: SupportModalsProps
 
             {supportState === "timeslot" && (
               <>
-                <h2 className="text-2xl font-bold text-black mb-6">Select a Time Slot</h2>
+                <h2 className="text-2xl font-bold text-[var(--text)] mb-6">Select a Time Slot</h2>
 
                 <div className="space-y-3 mb-8">
                   {timeSlots.map((slot) => (
@@ -361,8 +361,8 @@ export default function SupportModals({ modalType, onClose }: SupportModalsProps
                       onClick={() => setSelectedSlot(slot)}
                       className={`w-full text-center py-4 rounded-xl border-2 transition-all font-semibold ${
                         selectedSlot === slot
-                          ? 'border-black bg-black text-white'
-                          : 'border-gray-200 bg-white text-black hover:border-gray-400'
+                          ? 'border-[var(--accent-blue)] bg-[var(--accent-blue)] text-white'
+                          : 'border-[var(--hairline)] bg-[var(--panel)] text-[var(--text)] hover:border-[var(--accent-blue)]'
                       }`}
                     >
                       [ {slot} ]
@@ -379,8 +379,8 @@ export default function SupportModals({ modalType, onClose }: SupportModalsProps
                   disabled={!selectedSlot || supportSubmitting}
                   className={`w-full font-bold py-4 rounded-lg transition-colors ${
                     selectedSlot && !supportSubmitting
-                      ? 'bg-black text-white hover:bg-gray-800'
-                      : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                      ? 'bg-[var(--accent-blue)] text-white hover:bg-[var(--accent-blue)]'
+                      : 'bg-[var(--panel-2)] text-[var(--text-dim)] cursor-not-allowed'
                   }`}
                 >
                   {supportSubmitting ? "Submitting..." : "Next"}
@@ -393,8 +393,8 @@ export default function SupportModals({ modalType, onClose }: SupportModalsProps
                 <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
                   <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </div>
-                <h3 className="text-2xl font-bold text-black mb-4">We'll shortly contact you.</h3>
-                <p className="text-gray-500 font-medium">Support Ticket: {supportToken}</p>
+                <h3 className="text-2xl font-bold text-[var(--text)] mb-4">We'll shortly contact you.</h3>
+                <p className="text-[var(--text-dim)] font-medium">Support Ticket: {supportToken}</p>
               </div>
             )}
           </div>

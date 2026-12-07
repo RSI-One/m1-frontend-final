@@ -22,15 +22,13 @@ import {
 
 
 const tokens = {
-  champagne: "#F6F1E4", 
-  silverIcon: "#B9BEC4",
-  silverIconHover: "#8C9198",
-  warmBeige: "#D8C7A1", 
-  gold: "#C6A15B", 
-  emerald: "#50C878", 
-  ink: "#111213", 
-  inkMuted: "#6B6D71",
-  panelBorder: "rgba(17,18,19,0.08)",
+  silverIcon: "var(--silver)",
+  silverIconHover: "var(--silver-dim)",
+  accentBlue: "var(--accent-blue)",
+  emerald: "var(--success)",
+  ink: "var(--text)",
+  inkMuted: "var(--text-dim)",
+  panelBorder: "var(--hairline)",
 };
 export type NotificationType =
   | "chat"
@@ -68,11 +66,11 @@ const typeMeta: Record<
 > = {
   chat: { icon: MessageCircle, accent: tokens.ink },
   saved_asset: { icon: Heart, accent: "#B23A48" },
-  recommended_listing: { icon: Sparkles, accent: tokens.gold },
+  recommended_listing: { icon: Sparkles, accent: tokens.accentBlue },
   meeting: { icon: CalendarClock, accent: tokens.ink },
   acquisition_update: { icon: FileCheck2, accent: tokens.emerald },
   listing_view: { icon: Eye, accent: tokens.inkMuted },
-  new_listing: { icon: PlusCircle, accent: tokens.gold },
+  new_listing: { icon: PlusCircle, accent: tokens.accentBlue },
   competitor_listing: { icon: Users, accent: tokens.inkMuted },
   price_drop: { icon: ArrowDownRight, accent: "#B23A48" },
   price_surge: { icon: ArrowUpRight, accent: tokens.emerald },
@@ -121,9 +119,9 @@ export default function NotificationPanel({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="relative flex h-9 w-9 items-center justify-center rounded-full
-                   text-[#B9BEC4] transition-colors duration-200
-                   hover:text-[#8C9198] focus:outline-none focus-visible:ring-2
-                   focus-visible:ring-[#C6A15B]/60"
+                   text-[var(--silver)] transition-colors duration-200
+                   hover:text-[var(--accent-blue)] focus:outline-none focus-visible:ring-2
+                   focus-visible:ring-[var(--accent-blue)]/60"
       >
         <Bell size={20} strokeWidth={1.6} />
         {unreadCount > 0 && (
@@ -131,7 +129,7 @@ export default function NotificationPanel({
             className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px]
                        items-center justify-center rounded-full px-1 text-[10px]
                        font-medium text-white"
-            style={{ backgroundColor: tokens.gold }}
+            style={{ backgroundColor: tokens.accentBlue }}
           >
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
@@ -146,8 +144,8 @@ export default function NotificationPanel({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.97 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            className="absolute left-1/2 top-full z-50 mt-3 w-80 -translate-x-1/2
-                       overflow-hidden rounded-2xl bg-white shadow-[0_12px_40px_rgba(17,18,19,0.14)]"
+            className="notification-popup absolute left-1/2 top-full z-50 mt-3 w-80 -translate-x-1/2
+                       overflow-hidden rounded-2xl"
             style={{ border: `1px solid ${tokens.panelBorder}` }}
             role="menu"
           >
@@ -205,15 +203,15 @@ export default function NotificationPanel({
                         setOpen(false);
                       }}
                       className="flex w-full items-start gap-3 px-4 py-3 text-left
-                                 transition-colors duration-150 hover:bg-[#F6F1E4]/60"
+                                 transition-colors duration-150 hover:bg-[var(--panel-2)]"
                       style={{
                         borderBottom: `1px solid ${tokens.panelBorder}`,
-                        backgroundColor: n.read ? "transparent" : "#FAF8F2",
+                        backgroundColor: n.read ? "transparent" : "var(--accent-blue-soft)",
                       }}
                     >
                       <span
                         className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
-                        style={{ backgroundColor: `${meta.accent}1A` }}
+                        style={{ backgroundColor: "var(--accent-blue-soft)" }}
                       >
                         <Icon size={14} strokeWidth={1.8} color={meta.accent} />
                       </span>
@@ -242,7 +240,7 @@ export default function NotificationPanel({
                       {!n.read && (
                         <span
                           className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
-                          style={{ backgroundColor: tokens.gold }}
+                          style={{ backgroundColor: tokens.accentBlue }}
                         />
                       )}
                     </button>

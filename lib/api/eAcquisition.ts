@@ -53,15 +53,35 @@ export interface LeadSessionResponse {
 
 
 export interface EAcquisitionMatch {
+  asset_id?: string;
   listing_id?: string;
   aircraft_name?: string;
   manufacturer?: string;
   model?: string;
   variant?: string;
   year_of_manufacture?: number;
-  thumbnail?: string;
+  thumbnail?: string | null;
+  thumbnail_url?: string | null;
+  media_urls?: unknown;
   price?: number;
+  market_valuation?: number | null;
+  is_featured?: boolean;
+  featured_status?: boolean;
+  jet_type?: string | null;
+  asset_category?: string | null;
+  asset_subtype?: string | null;
+  passenger_capacity?: number | null;
+  range_nm?: number | null;
+  mtow_kg?: number | null;
+  engine_configuration?: string | null;
+  performance_metrics?: Record<string, unknown> | null;
+  production_info?: Record<string, unknown> | null;
   [key: string]: unknown;
+}
+
+export interface CatalogAssetResponse {
+  total: number;
+  results: EAcquisitionMatch[];
 }
 
 export interface LeadCreate {
@@ -112,6 +132,48 @@ export async function getSessionMatches(sessionToken: string): Promise<EAcquisit
     if (Array.isArray(obj.matches)) return obj.matches as EAcquisitionMatch[];
   }
   return [];
+}
+
+export async function getEAcquisitionAssets(params: {
+  plane_type?: string | null;
+  budget_max?: number | null;
+  passengers?: number | null;
+  max_age_years?: number | null;
+  range_min_nm?: number | null;
+  usage_hours_per_year?: number | null;
+  limit?: number;
+}): Promise<CatalogAssetResponse> {
+  const qs = new URLSearchParams();
+  if (params.plane_type) qs.set("plane_type", params.plane_type);
+  if (params.budget_max != null) qs.set("budget_max", String(params.budget_max));
+  if (params.passengers != null) qs.set("passengers", String(params.passengers));
+  if (params.max_age_years != null) qs.set("max_age_years", String(params.max_age_years));
+  if (params.range_min_nm != null) qs.set("range_min_nm", String(params.range_min_nm));
+  if (params.usage_hours_per_year != null) qs.set("usage_hours_per_year", String(params.usage_hours_per_year));
+  if (params.limit != null) qs.set("limit", String(params.limit));
+
+  const query = qs.toString();
+  const raw = await apiGet<unknown>(
+    `/e-acquisition/assets${query ? `?${query}` : ""}`,
+    undefined,
+    { auth: false },
+  );
+  if (raw && typeof raw === "object") {
+    const obj = raw as Record<string, unknown>;
+    if (Array.isArray(obj.results)) {
+      return {
+        total: typeof obj.total === "number" ? obj.total : obj.results.length,
+        results: obj.results as EAcquisitionMatch[],
+      };
+    }
+  }
+  return { total: 0, results: [] };
+}
+
+export function getEAcquisitionAssetById(assetId: string) {
+  return apiGet<EAcquisitionMatch>(`/e-acquisition/assets/${encodeURIComponent(assetId)}`, undefined, {
+    auth: false,
+  });
 }
 
 export function submitLead(payload: LeadCreate) {

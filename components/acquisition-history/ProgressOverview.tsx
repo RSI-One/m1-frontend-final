@@ -15,14 +15,14 @@ import type { BuyerAcquisition, LoiRecord } from "./types";
 const STATUS_TONE: Record<string, string> = {
   Pending: "text-silver-dim bg-white/[0.04] border-white/10",
   Draft: "text-silver-dim bg-white/[0.04] border-white/10",
-  "Under Verification": "text-gold-bright bg-gold/10 border-gold/30",
-  Sent: "text-gold-bright bg-gold/10 border-gold/30",
-  Uploaded: "text-gold-bright bg-gold/10 border-gold/30",
-  Verified: "text-champagne bg-champagne/10 border-champagne/30",
-  Published: "text-champagne bg-champagne/10 border-champagne/30",
-  Signed: "text-champagne bg-champagne/10 border-champagne/30",
-  Approved: "text-champagne bg-champagne/10 border-champagne/30",
-  Completed: "text-bg bg-champagne border-champagne",
+  "Under Verification": "text-accent-blue-strong bg-accent-blue/10 border-accent-blue/30",
+  Sent: "text-accent-blue-strong bg-accent-blue/10 border-accent-blue/30",
+  Uploaded: "text-accent-blue-strong bg-accent-blue/10 border-accent-blue/30",
+  Verified: "text-accent-blue-strong bg-accent-blue-strong/10 border-accent-blue-strong/30",
+  Published: "text-accent-blue-strong bg-accent-blue-strong/10 border-accent-blue-strong/30",
+  Signed: "text-accent-blue-strong bg-accent-blue-strong/10 border-accent-blue-strong/30",
+  Approved: "text-accent-blue-strong bg-accent-blue-strong/10 border-accent-blue-strong/30",
+  Completed: "text-bg bg-accent-blue-strong border-accent-blue-strong",
   Rejected: "text-red-400 bg-red-500/10 border-red-500/30",
 };
 
@@ -77,9 +77,9 @@ export default function ProgressOverview({ acquisition, loiRecord }: ProgressOve
                   className={[
                     "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[9px] font-mono font-bold transition-colors",
                     state === "done"
-                      ? "border-champagne bg-champagne text-bg"
+                      ? "border-accent-blue-strong bg-accent-blue-strong text-bg"
                       : state === "active"
-                      ? "border-champagne bg-champagne/15 text-champagne animate-pulse"
+                      ? "border-accent-blue-strong bg-accent-blue-strong/15 text-accent-blue-strong animate-pulse"
                       : "border-white/15 bg-panel-2 text-silver-dim",
                   ].join(" ")}
                 >
@@ -89,7 +89,7 @@ export default function ProgressOverview({ acquisition, loiRecord }: ProgressOve
                   <div
                     className={[
                       "mx-1 h-[2px] flex-1 rounded-full transition-colors",
-                      state === "done" ? "bg-champagne" : "bg-white/10",
+                      state === "done" ? "bg-accent-blue-strong" : "bg-white/10",
                     ].join(" ")}
                   />
                 )}
@@ -114,7 +114,7 @@ export default function ProgressOverview({ acquisition, loiRecord }: ProgressOve
 
       <p className="flex flex-wrap items-center gap-1.5 text-[11px] font-body text-silver">
         <span className="text-silver-dim">Current:</span>
-        <span className="text-champagne font-semibold">{summary.current}</span>
+        <span className="text-accent-blue-strong font-semibold">{summary.current}</span>
         {summary.next && (
           <>
             <ArrowRight size={11} className="text-silver-dim shrink-0" />
@@ -170,7 +170,7 @@ export default function ProgressOverview({ acquisition, loiRecord }: ProgressOve
                       className={[
                         "flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-mono uppercase tracking-wider transition",
                         isAvailable
-                          ? "border-white/15 text-silver hover:border-champagne/50 hover:text-champagne hover:bg-champagne/5"
+                          ? "border-white/15 text-silver hover:border-accent-blue-strong/50 hover:text-accent-blue-strong hover:bg-accent-blue-strong/5"
                           : "border-white/[0.06] text-silver-dim/50 cursor-not-allowed",
                       ].join(" ")}
                     >

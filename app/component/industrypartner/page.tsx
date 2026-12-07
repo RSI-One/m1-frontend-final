@@ -532,7 +532,7 @@ export default function IndustryPartnerPage() {
               style={{
                 width: "1px",
                 height: "16px",
-                backgroundColor: "rgba(107, 99, 73, 0.35)",
+                backgroundColor: "var(--hairline)",
                 margin: "0 2px",
                 flexShrink: 0,
               }}
@@ -553,7 +553,7 @@ export default function IndustryPartnerPage() {
                 cursor: "pointer",
                 padding: "4px 6px",
                 borderRadius: "999px",
-                color: "#6b6349",
+                color: "var(--text-dim)",
                 transition: "all .18s ease",
                 flexShrink: 0,
               }}
@@ -676,9 +676,9 @@ export default function IndustryPartnerPage() {
                   fontSize: 11,
                   letterSpacing: "0.05em",
                   textTransform: "uppercase",
-                  background: "rgba(205, 164, 94, 0.15)",
-                  color: "var(--gold-2, #cda45e)",
-                  border: "1px solid rgba(205, 164, 94, 0.3)",
+                  background: "rgba(var(--accent-blue-rgb), 0.15)",
+                  color: "var(--accent-blue-strong)",
+                  border: "1px solid rgba(var(--accent-blue-rgb), 0.3)",
                 }}
               >
                 ● Demo data (backend offline)

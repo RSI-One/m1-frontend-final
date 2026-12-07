@@ -48,7 +48,7 @@ export default function AcquisitionHistoryPage({ open, onClose }: AcquisitionHis
             moment Acquisition History opens, so a plain Back is enough. */}
         <button
           onClick={onClose}
-          className="mb-6 flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-silver-dim transition hover:text-champagne"
+          className="mb-6 flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-silver-dim transition hover:text-accent-blue-strong"
         >
           <ChevronLeft size={14} />
           Back
@@ -60,7 +60,7 @@ export default function AcquisitionHistoryPage({ open, onClose }: AcquisitionHis
         </div>
 
         <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-silver-dim mb-2">Your Acquisitions</p>
-        <h1 className="font-display text-3xl sm:text-4xl text-champagne mb-2">Acquisition History</h1>
+        <h1 className="font-display text-3xl sm:text-4xl text-accent-blue-strong mb-2">Acquisition History</h1>
         <p className="font-body text-sm text-silver-dim mb-6 max-w-lg">
           Every acquisition you&rsquo;ve started with M1, and the stage it&rsquo;s currently at.
         </p>
@@ -73,7 +73,7 @@ export default function AcquisitionHistoryPage({ open, onClose }: AcquisitionHis
               className={[
                 "rounded-full border px-3 py-1.5 text-[10.5px] font-mono uppercase tracking-wider transition",
                 statusFilter === tab.key
-                  ? "border-champagne/50 bg-champagne/10 text-champagne"
+                  ? "border-accent-blue-strong/50 bg-accent-blue-strong/10 text-accent-blue-strong"
                   : "border-white/10 text-silver-dim hover:text-silver",
               ].join(" ")}
             >
@@ -109,11 +109,11 @@ export default function AcquisitionHistoryPage({ open, onClose }: AcquisitionHis
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-display text-base sm:text-lg text-champagne truncate">{acq.assetName}</h3>
+                    <h3 className="font-display text-base sm:text-lg text-accent-blue-strong truncate">{acq.assetName}</h3>
                     <span
                       className={[
                         "rounded-full px-2 py-0.5 text-[9px] font-mono uppercase tracking-wider shrink-0",
-                        isClosed ? "bg-white/[0.06] text-silver" : "bg-champagne/[0.08] text-champagne",
+                        isClosed ? "bg-white/[0.06] text-silver" : "bg-accent-blue-strong/[0.08] text-accent-blue-strong",
                       ].join(" ")}
                     >
                       {acq.status}
@@ -124,7 +124,7 @@ export default function AcquisitionHistoryPage({ open, onClose }: AcquisitionHis
                   </p>
                   <p className="mt-1 text-[10.5px] font-body text-silver-dim">
                     <span className="text-silver-dim">Progress:</span>{" "}
-                    <span className="text-champagne font-semibold">{progress.current}</span>
+                    <span className="text-accent-blue-strong font-semibold">{progress.current}</span>
                     {progress.next && <span className="text-silver-dim"> · Next: {progress.next}</span>}
                   </p>
 
@@ -135,7 +135,7 @@ export default function AcquisitionHistoryPage({ open, onClose }: AcquisitionHis
                         <div
                           key={s.id}
                           title={s.label}
-                          className={["h-[3px] flex-1 rounded-full transition-all", filled ? (isClosed ? "bg-silver" : "bg-champagne") : "bg-white/[0.08]"].join(
+                          className={["h-[3px] flex-1 rounded-full transition-all", filled ? (isClosed ? "bg-silver" : "bg-accent-blue-strong") : "bg-white/[0.08]"].join(
                             " "
                           )}
                         />
@@ -144,7 +144,7 @@ export default function AcquisitionHistoryPage({ open, onClose }: AcquisitionHis
                   </div>
                 </div>
 
-                <ChevronRight size={16} className="shrink-0 text-silver-dim transition group-hover:text-champagne group-hover:translate-x-0.5" />
+                <ChevronRight size={16} className="shrink-0 text-silver-dim transition group-hover:text-accent-blue-strong group-hover:translate-x-0.5" />
               </button>
             );
           })}

@@ -337,7 +337,7 @@ export default function LoginPage({ onSuccess, redirectTo = "/dashboard" }: Logi
             </div>
 
             {resendMsg && (
-              <span className="m1-login__field-error" style={{ color: "var(--m1-cream)" }}>
+              <span className="m1-login__field-error" style={{ color: "var(--m1-accent-strong)" }}>
                 {resendMsg}
               </span>
             )}
@@ -353,15 +353,14 @@ export default function LoginPage({ onSuccess, redirectTo = "/dashboard" }: Logi
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&display=swap');
 
         .m1-login {
-          --m1-bg: #0a0c11;
-          --m1-bg-deep: #050609;
-          --m1-surface: rgba(255, 255, 255, 0.035);
-          --m1-border: rgba(255, 255, 255, 0.09);
-          --m1-cream: #eadfc7;
-          --m1-cream-strong: #f1e8d4;
-          --m1-gold: #c9a866;
-          --m1-white: #f4f2ec;
-          --m1-muted: #9a988f;
+          --m1-bg: var(--bg);
+          --m1-bg-deep: var(--bg-raised);
+          --m1-surface: var(--panel);
+          --m1-border: var(--hairline);
+          --m1-accent: var(--accent-blue);
+          --m1-accent-strong: var(--accent-blue-strong);
+          --m1-white: var(--text);
+          --m1-muted: var(--text-dim);
           --m1-danger: #e5a3a3;
           --m1-danger-bg: rgba(197, 90, 90, 0.12);
           --m1-danger-border: rgba(197, 90, 90, 0.35);
@@ -390,9 +389,9 @@ export default function LoginPage({ onSuccess, redirectTo = "/dashboard" }: Logi
           inset: 0;
           pointer-events: none;
           background:
-            radial-gradient(ellipse 640px 420px at 50% 8%, rgba(201, 168, 102, 0.10), transparent 60%),
-            radial-gradient(ellipse 900px 600px at 85% 95%, rgba(234, 223, 199, 0.05), transparent 60%),
-            radial-gradient(ellipse 900px 600px at 15% 95%, rgba(255, 255, 255, 0.035), transparent 60%);
+            radial-gradient(ellipse 640px 420px at 50% 8%, rgba(var(--accent-blue-rgb), 0.16), transparent 60%),
+            radial-gradient(ellipse 900px 600px at 85% 95%, rgba(var(--accent-blue-rgb), 0.06), transparent 60%),
+            radial-gradient(ellipse 900px 600px at 15% 95%, rgba(198, 206, 216, 0.05), transparent 60%);
         }
 
         .m1-login__card {
@@ -401,7 +400,7 @@ export default function LoginPage({ onSuccess, redirectTo = "/dashboard" }: Logi
           width: 100%;
           max-width: 428px;
           padding: 40px 36px 36px;
-          background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.02));
+          background: var(--m1-surface);
           border: 1px solid var(--m1-border);
           border-radius: 20px;
           box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255,255,255,0.02) inset;
@@ -453,14 +452,14 @@ export default function LoginPage({ onSuccess, redirectTo = "/dashboard" }: Logi
         .m1-login__field label {
           font-size: 12.5px;
           font-weight: 500;
-          color: #d8d5ca;
+          color: var(--silver);
         }
 
         .m1-login__field input {
           width: 100%;
           height: 46px;
           padding: 0 14px;
-          background: rgba(255, 255, 255, 0.04);
+          background: var(--m1-bg-deep);
           border: 1px solid var(--m1-border);
           border-radius: 10px;
           color: var(--m1-white);
@@ -471,12 +470,12 @@ export default function LoginPage({ onSuccess, redirectTo = "/dashboard" }: Logi
         }
 
         .m1-login__field input::placeholder {
-          color: #6b6a63;
+          color: var(--m1-muted);
         }
 
         .m1-login__field input:focus {
-          border-color: var(--m1-gold);
-          background: rgba(255, 255, 255, 0.06);
+          border-color: var(--m1-accent-strong);
+          background: var(--panel-2);
         }
 
         .m1-login__field input.has-error {
@@ -515,7 +514,7 @@ export default function LoginPage({ onSuccess, redirectTo = "/dashboard" }: Logi
         }
 
         .m1-login__eye-toggle:hover {
-          color: var(--m1-cream);
+          color: var(--m1-accent-strong);
           background: rgba(255, 255, 255, 0.06);
         }
 
@@ -531,7 +530,7 @@ export default function LoginPage({ onSuccess, redirectTo = "/dashboard" }: Logi
           align-items: center;
           gap: 8px;
           font-size: 13px;
-          color: #c8c6bd;
+          color: var(--silver);
           cursor: pointer;
           user-select: none;
         }
@@ -539,20 +538,20 @@ export default function LoginPage({ onSuccess, redirectTo = "/dashboard" }: Logi
         .m1-login__checkbox input {
           width: 15px;
           height: 15px;
-          accent-color: var(--m1-gold);
+          accent-color: var(--m1-accent);
           cursor: pointer;
         }
 
         .m1-login__link {
           font-size: 13px;
-          color: var(--m1-cream);
+          color: var(--m1-accent-strong);
           text-decoration: none;
           border-bottom: 1px solid transparent;
           transition: border-color 0.15s ease;
         }
 
         .m1-login__link:hover {
-          border-bottom-color: var(--m1-cream);
+          border-bottom-color: var(--m1-accent-strong);
         }
 
         .m1-login__submit {
@@ -561,8 +560,8 @@ export default function LoginPage({ onSuccess, redirectTo = "/dashboard" }: Logi
           width: 100%;
           border: none;
           border-radius: 10px;
-          background: linear-gradient(180deg, var(--m1-cream-strong), var(--m1-cream));
-          color: #14120d;
+          background: var(--m1-accent);
+          color: #ffffff;
           font-family: inherit;
           font-size: 13.5px;
           font-weight: 600;
@@ -573,13 +572,13 @@ export default function LoginPage({ onSuccess, redirectTo = "/dashboard" }: Logi
           align-items: center;
           justify-content: center;
           transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
-          box-shadow: 0 10px 24px -8px rgba(234, 223, 199, 0.35);
+          box-shadow: 0 10px 24px -8px rgba(var(--accent-blue-rgb), 0.35);
         }
 
         .m1-login__submit:hover:not(:disabled) {
           filter: brightness(1.04);
           transform: translateY(-1px);
-          box-shadow: 0 14px 28px -8px rgba(234, 223, 199, 0.45);
+          box-shadow: 0 14px 28px -8px rgba(var(--accent-blue-rgb), 0.45);
         }
 
         .m1-login__submit:active:not(:disabled) {
@@ -595,8 +594,8 @@ export default function LoginPage({ onSuccess, redirectTo = "/dashboard" }: Logi
           width: 17px;
           height: 17px;
           border-radius: 50%;
-          border: 2px solid rgba(20, 18, 13, 0.25);
-          border-top-color: #14120d;
+          border: 2px solid rgba(255, 255, 255, 0.35);
+          border-top-color: #ffffff;
           animation: m1-spin 0.7s linear infinite;
         }
 

@@ -5,10 +5,10 @@ import "./admin-globals.css";
 import { SiteProvider } from "../lib/site-context";
 
 export const metadata: Metadata = {
-  title: "M1 Marketplace - E-Acquisition Engine",
+  title: "M1 Marketplace - Match Your Jet",
   description: "M1 - Private Acquisition Marketplace",
   icons: {
-    icon: '/m1-favicon.png',
+    icon: '/m1-favicon.png?v=3',
   },
 };
 
@@ -26,14 +26,14 @@ export default function RootLayout({
               (function() {
                 try {
                   var t = localStorage.getItem('m1_theme');
-                  if (t === 'light') {
-                    document.documentElement.classList.add('light');
-                    document.documentElement.setAttribute('data-theme', 'light');
-                  } else {
-                    document.documentElement.classList.remove('light');
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                  }
-                } catch(e) {}
+                  var isLight = t === 'light';
+                  document.documentElement.classList.toggle('light', isLight);
+                  document.documentElement.classList.toggle('dark', !isLight);
+                  document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+                } catch(e) {
+                  document.documentElement.classList.add('dark');
+                  document.documentElement.setAttribute('data-theme', 'dark');
+                }
               })();
             `,
           }}

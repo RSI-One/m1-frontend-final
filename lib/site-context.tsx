@@ -51,6 +51,8 @@ interface SiteContextValue {
   setMinPassengers: (v: number) => void;
   minRange: number;
   setMinRange: (v: number) => void;
+  minYear: number;
+  setMinYear: (v: number) => void;
   showAllListings: boolean;
   toggleShowAllListings: () => void;
   toast: string | null;
@@ -73,7 +75,7 @@ interface SiteContextValue {
 
 const SiteContext = createContext<SiteContextValue | null>(null);
 export const BUDGET_MIN = 5;
-export const BUDGET_MAX = 80;
+export const BUDGET_MAX = 85;
 
 export function SiteProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("dark");
@@ -86,6 +88,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
   const [jetType, setJetType] = useState("");
   const [minPassengers, setMinPassengers] = useState(0);
   const [minRange, setMinRange] = useState(0);
+  const [minYear, setMinYear] = useState(2010);
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -102,9 +105,11 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       if (saved === "light" || saved === "dark") {
         setThemeState(saved);
         document.documentElement.classList.toggle("light", saved === "light");
+        document.documentElement.classList.toggle("dark", saved === "dark");
         document.documentElement.setAttribute("data-theme", saved);
       } else {
         document.documentElement.classList.remove("light");
+        document.documentElement.classList.add("dark");
         document.documentElement.setAttribute("data-theme", "dark");
       }
     } catch {
@@ -116,11 +121,12 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
     setThemeState(nextTheme);
     try {
       localStorage.setItem("m1_theme", nextTheme);
-      document.documentElement.classList.toggle("light", nextTheme === "light");
-      document.documentElement.setAttribute("data-theme", nextTheme);
     } catch {
       // ignore
     }
+    document.documentElement.classList.toggle("light", nextTheme === "light");
+    document.documentElement.classList.toggle("dark", nextTheme === "dark");
+    document.documentElement.setAttribute("data-theme", nextTheme);
   }, []);
 
   const toggleTheme = useCallback(() => {
@@ -128,11 +134,12 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       const next = prev === "light" ? "dark" : "light";
       try {
         localStorage.setItem("m1_theme", next);
-        document.documentElement.classList.toggle("light", next === "light");
-        document.documentElement.setAttribute("data-theme", next);
       } catch {
         // ignore
       }
+      document.documentElement.classList.toggle("light", next === "light");
+      document.documentElement.classList.toggle("dark", next === "dark");
+      document.documentElement.setAttribute("data-theme", next);
       return next;
     });
   }, []);
@@ -233,6 +240,8 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       setMinPassengers,
       minRange,
       setMinRange,
+      minYear,
+      setMinYear,
       toggleShowAllListings,
       toast,
       showToast,
@@ -242,7 +251,8 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
         maxBudget < BUDGET_MAX ||
         Boolean(jetType) ||
         minPassengers > 0 ||
-        minRange > 0,
+        minRange > 0 ||
+        minYear > 2010,
       user,
       profile,
       isAuthLoading,
@@ -269,6 +279,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       jetType,
       minPassengers,
       minRange,
+      minYear,
       toggleShowAllListings,
       toast,
       showToast,

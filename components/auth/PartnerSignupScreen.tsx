@@ -467,7 +467,7 @@ const toggleSound = () => {
 
         <div className="flex max-h-[85vh] w-full flex-col overflow-y-auto bg-white px-8 py-7 md:w-1/2">
           <div className="mb-4 flex items-center justify-between text-[10px] uppercase tracking-widest text-gray-500">
-            <span className="flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-50 px-2.5 py-1 text-amber-700">
+            <span className="flex items-center gap-1.5 rounded-full border border-accent-blue/40 bg-accent-blue/10 px-2.5 py-1 text-accent-blue">
               ✦ Exclusive circle invite
             </span>
             <span className="flex items-center gap-1.5">
@@ -514,7 +514,7 @@ const toggleSound = () => {
 
               <div className="mb-6 flex gap-1.5">
                 {steps.map((_, i) => (
-                  <div key={i} className={`h-1 flex-1 rounded-full transition ${i <= step ? "bg-amber-500" : "bg-black/10"}`} />
+                  <div key={i} className={`h-1 flex-1 rounded-full transition ${i <= step ? "bg-accent-blue" : "bg-black/10"}`} />
                 ))}
               </div>
 
@@ -712,12 +712,12 @@ const toggleSound = () => {
               <p className="mb-1 text-xs italic text-gray-700">{formData.companyName || "Your organisation"} is now a registered Industry Partner.</p>
               <p className="mb-4 text-sm text-black">Your account has been created as Admin.</p>
               {memberWarning && (
-                <p className="mb-4 max-w-xs text-[11px] leading-snug text-amber-700">{memberWarning}</p>
+                <p className="mb-4 max-w-xs text-[11px] leading-snug text-accent-blue">{memberWarning}</p>
               )}
               <p className="mb-2 text-xs text-gray-500">Manage your organisation anytime from the My Team page.</p>
               <button
                 onClick={() => router.push("/component/industrypartner")}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-500/50 text-amber-700 hover:bg-amber-50 transition"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-accent-blue/50 text-accent-blue hover:bg-accent-blue/10 transition"
               >
                 ✓
               </button>

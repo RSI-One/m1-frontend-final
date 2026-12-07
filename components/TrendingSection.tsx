@@ -5,11 +5,12 @@ import { Jet } from "../lib/types";
 import { jets } from "../lib/data";
 import AssetCard from "./AssetCard";
 import CarouselRow from "./CarouselRow";
-import { useSite, parsePriceToM } from "../lib/site-context";
+import { useSite } from "../lib/site-context";
+import { filterJetsByCriteria } from "../lib/listingFilters";
 import { getCarousels, toJet, trackListingView } from "../lib/api/listings";
 
 export default function TrendingSection({ onOpenAsset }: { onOpenAsset: (jet: Jet) => void }) {
-  const { search, maxBudget, jetType, showAllListings } = useSite();
+  const { search, maxBudget, jetType, minPassengers, minRange, minYear, showAllListings } = useSite();
 
   const [trending, setTrending] = useState<Jet[]>([]);
   const [loading, setLoading] = useState(true);
@@ -62,25 +63,16 @@ export default function TrendingSection({ onOpenAsset }: { onOpenAsset: (jet: Je
   };
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
     const pool = showAllListings ? trending : trending;
-
-    return pool.filter((jet) => {
-      const matchesSearch =
-        !q ||
-        jet.name.toLowerCase().includes(q) ||
-        jet.cat.toLowerCase().includes(q) ||
-        jet.loc.toLowerCase().includes(q);
-      const matchesBudget = parsePriceToM(jet.price) <= maxBudget;
-      if (jetType) {
-        const typeClean = jetType.toLowerCase().replace(/_/g, " ");
-        if (jet.cat && !jet.cat.toLowerCase().includes(typeClean)) {
-          return false;
-        }
-      }
-      return matchesSearch && matchesBudget;
+    return filterJetsByCriteria(pool, {
+      search,
+      maxBudget,
+      jetType,
+      minPassengers,
+      minRange,
+      minYear,
     });
-  }, [trending, search, maxBudget, jetType, showAllListings]);
+  }, [trending, search, maxBudget, jetType, minPassengers, minRange, minYear, showAllListings]);
 
   if (!loading && filtered.length === 0 && !search.trim()) return null;
 

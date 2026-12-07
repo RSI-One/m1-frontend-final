@@ -5,7 +5,8 @@ import { Jet } from "../lib/types";
 import { jets } from "../lib/data";
 import AssetCard from "./AssetCard";
 import CarouselRow from "./CarouselRow";
-import { useSite, parsePriceToM } from "../lib/site-context";
+import { useSite } from "../lib/site-context";
+import { filterJetsByCriteria } from "../lib/listingFilters";
 import { getCarousels, toJet, trackListingView } from "../lib/api/listings";
 import { smartSearch, searchResultToJet } from "../lib/api/search";
 
@@ -16,7 +17,18 @@ export default function FeaturedSection({
   onOpenAsset: (jet: Jet) => void;
   showAll?: boolean;
 }) {
-  const { search, setSearch, didYouMean, setDidYouMean, maxBudget, showAllListings } = useSite();
+  const {
+    search,
+    setSearch,
+    didYouMean,
+    setDidYouMean,
+    maxBudget,
+    jetType,
+    minPassengers,
+    minRange,
+    minYear,
+    showAllListings,
+  } = useSite();
 
   const [featured, setFeatured] = useState<Jet[]>([]);
   const [searchResults, setSearchResults] = useState<Jet[] | null>(null);
@@ -90,9 +102,12 @@ export default function FeaturedSection({
   };
 
   const pool = searchResults !== null ? searchResults : (showAll || showAllListings ? featured : featured.slice(0, 6));
-  const filtered = pool.filter((jet) => {
-    const matchesBudget = parsePriceToM(jet.price) <= maxBudget;
-    return matchesBudget;
+  const filtered = filterJetsByCriteria(pool, {
+    maxBudget,
+    jetType,
+    minPassengers,
+    minRange,
+    minYear,
   });
 
   const sectionTitle = search.trim()
@@ -115,24 +130,24 @@ export default function FeaturedSection({
             maxWidth: 1380,
             margin: "0 auto 20px auto",
             padding: "12px 20px",
-            background: "rgba(255,255,255,.04)",
-            border: "1px solid rgba(255,255,255,.12)",
+            background: "var(--panel)",
+            border: "1px solid var(--hairline)",
             borderRadius: 14,
             display: "flex",
             alignItems: "center",
             gap: 8,
             fontSize: 14,
-            color: "#cdd3dc",
+            color: "var(--text)",
           }}
         >
-          <span style={{ color: "#8a94a6" }}>Did you mean:</span>
+          <span style={{ color: "var(--text-dim)" }}>Did you mean:</span>
           <button
             type="button"
             onClick={() => handleApplyDidYouMean(didYouMean)}
             style={{
               background: "transparent",
               border: "none",
-              color: "#e6e9ee",
+              color: "var(--accent-blue-strong)",
               fontWeight: 700,
               cursor: "pointer",
               textDecoration: "underline",
@@ -159,8 +174,8 @@ export default function FeaturedSection({
               onClick={loadFeatured}
               style={{
                 background: "transparent",
-                border: "1px solid rgba(255,255,255,.2)",
-                color: "#e6e9ee",
+                border: "1px solid var(--hairline)",
+                color: "var(--text)",
                 borderRadius: 4,
                 padding: "2px 8px",
                 fontSize: 12,

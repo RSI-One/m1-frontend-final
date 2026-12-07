@@ -621,7 +621,7 @@ export default function NewListingWizard({
                 <div className="nl-card">
                   <h4>Aircraft Identity</h4>
                   <div className="nl-field">
-                    <label style={{ color: "#e7e8ec", fontSize: 12, display: "block", marginBottom: 6 }}>Plane type</label>
+                    <label style={{ color: "var(--text)", fontSize: 12, display: "block", marginBottom: 6 }}>Plane type</label>
                     <select className="nl-select" value={s.planeType} onChange={(e) => update({ planeType: e.target.value })}>
                       <option value="">Select plane type…</option>
                       {nlPlaneTypes.map((t) => (
@@ -630,7 +630,7 @@ export default function NewListingWizard({
                     </select>
                   </div>
                   <div className="nl-field nl-autocomplete">
-                    <label style={{ color: "#e7e8ec", fontSize: 12, display: "block", marginBottom: 6 }}>Manufacturer</label>
+                    <label style={{ color: "var(--text)", fontSize: 12, display: "block", marginBottom: 6 }}>Manufacturer</label>
                     <input
                       className="nl-input"
                       placeholder="Start typing manufacturer…"
@@ -670,7 +670,7 @@ export default function NewListingWizard({
                     </div>
                   </div>
                   <div className="nl-field nl-autocomplete">
-                    <label style={{ color: "#e7e8ec", fontSize: 12, display: "block", marginBottom: 6 }}>Model</label>
+                    <label style={{ color: "var(--text)", fontSize: 12, display: "block", marginBottom: 6 }}>Model</label>
                     <input
                       className="nl-input"
                       placeholder={!s.manufacturer && !s.manufacturerQuery.trim() ? "Select or enter manufacturer first…" : "Start typing model…"}
@@ -715,7 +715,7 @@ export default function NewListingWizard({
                     </div>
                   </div>
                   <div className="nl-field">
-                    <label style={{ color: "#e7e8ec", fontSize: 12, display: "block", marginBottom: 6 }}>Variant</label>
+                    <label style={{ color: "var(--text)", fontSize: 12, display: "block", marginBottom: 6 }}>Variant</label>
                     <input
                       className="nl-input"
                       placeholder="e.g. Extended Range"
@@ -751,7 +751,7 @@ export default function NewListingWizard({
                     />
                   </div>
                   <div className="nl-field">
-                    <label style={{ color: "#e7e8ec", fontSize: 12, display: "block", marginBottom: 6 }}>Total flight hours</label>
+                    <label style={{ color: "var(--text)", fontSize: 12, display: "block", marginBottom: 6 }}>Total flight hours</label>
                     <input
                       type="number" className="nl-input" placeholder="e.g. 3400"
                       value={s.hours}
@@ -777,7 +777,7 @@ export default function NewListingWizard({
                 <div className="nl-card">
                   <h4>Jet Images</h4>
                   <div className="nl-media-group">
-                    <h4 style={{ color: "#e7e8ec" }}>Exterior</h4>
+                    <h4 style={{ color: "var(--text)" }}>Exterior</h4>
                     <div className="nl-upload-box" onClick={() => fileExtRef.current?.click()}>
                       <input
                         ref={fileExtRef}
@@ -803,7 +803,7 @@ export default function NewListingWizard({
                     </div>
                   </div>
                   <div className="nl-media-group">
-                    <h4 style={{ color: "#e7e8ec" }}>Interior</h4>
+                    <h4 style={{ color: "var(--text)" }}>Interior</h4>
                     <div className="nl-upload-box" onClick={() => fileIntRef.current?.click()}>
                       <input
                         ref={fileIntRef}
@@ -828,7 +828,7 @@ export default function NewListingWizard({
                       ))}
                     </div>
                   </div>
-                  <div className="nl-hint" style={{ color: "#aeb1b8" }}>Minimum 3 photos total, maximum 9 photos · up to 2 videos.</div>
+                  <div className="nl-hint" style={{ color: "var(--text-dim)" }}>Minimum 3 photos total, maximum 9 photos · up to 2 videos.</div>
                 </div>
                 <div className="nl-card">
                   <h4>Reason of Selling</h4>
@@ -855,7 +855,7 @@ export default function NewListingWizard({
                       onClick={() => update({ listingType: "verified", docs: {}, docFiles: {} })}
                     >
                       <strong>VERIFIED</strong>
-                      <span>Full document review, golden tag</span>
+                      <span>Full document review, featured status badge</span>
                     </button>
                     <button
                       type="button"
@@ -931,7 +931,7 @@ export default function NewListingWizard({
                 <div className="nl-step-heading">Final Declarations</div>
                 <div className="nl-card">
                   {nlTermsItems.map((t, idx) => (
-                    <label className="nl-check-row" style={{ color: "#e7e8ec" }} key={idx}>
+                    <label className="nl-check-row" style={{ color: "var(--text)" }} key={idx}>
                       <input
                         type="checkbox"
                         checked={s.terms[idx]}
@@ -949,7 +949,7 @@ export default function NewListingWizard({
             )}
 
             {backendError && (
-              <p style={{ color: "#e05a4b", fontSize: 12.5, margin: "0 0 12px" }}>{backendError}</p>
+              <p style={{ color: "var(--danger)", fontSize: 12.5, margin: "0 0 12px" }}>{backendError}</p>
             )}
 
             <div className="nl-next-wrap">

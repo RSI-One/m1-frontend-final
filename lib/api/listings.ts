@@ -214,6 +214,10 @@ export function toJet(item: ApiListingItem): Jet {
     description: item.short_description || item.description || undefined,
     featured: Boolean(item.featured_status ?? item.is_featured),
     verified: Boolean(item.is_verified || item.verification_status === "verified" || item.verification_status === "approved"),
+    year: item.year_of_manufacture ?? undefined,
+    passengerCapacity:
+      typeof item.passenger_capacity === "number" ? item.passenger_capacity : null,
+    rangeNm: typeof item.range_nm === "number" ? item.range_nm : null,
   };
 }
 

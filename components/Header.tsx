@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ProfilePanel from "./ProfilePanel";
 import { useSite } from "../lib/site-context";
 import { useTypewriterPlaceholder } from "../lib/useTypewriterPlaceholder";
@@ -38,14 +38,23 @@ export default function Header({
     setFilterDrawerOpen,
     isFilterActive,
     profile,
+    theme,
+    toggleTheme,
   } = useSite();
 
   const [scrolled, setScrolled] = useState(false);
   const [openPanel, setOpenPanel] = useState<PanelKey>(null);
+  const [notificationPosition, setNotificationPosition] = useState<{
+    top: number;
+    left: number;
+    maxHeight: number;
+  } | null>(null);
 
   const headerRef = useRef<HTMLElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const notificationButtonRef = useRef<HTMLButtonElement>(null);
+  const notificationDrawerRef = useRef<HTMLDivElement>(null);
 
   const searchPlaceholder = useTypewriterPlaceholder(
     searchInputRef,
@@ -88,6 +97,57 @@ export default function Header({
       cancelled = true;
     };
   }, []);
+
+  useLayoutEffect(() => {
+    if (openPanel !== "notifications") {
+      setNotificationPosition(null);
+      return;
+    }
+
+    const positionNotificationDrawer = () => {
+      const button = notificationButtonRef.current;
+      const drawer = notificationDrawerRef.current;
+      if (!button || !drawer) return;
+
+      const buttonRect = button.getBoundingClientRect();
+      const drawerWidth = drawer.getBoundingClientRect().width;
+      const margin = 12;
+      const gap = 8;
+      const maxHeight = Math.max(0, window.innerHeight - margin * 2);
+      const drawerHeight = Math.min(drawer.scrollHeight, maxHeight);
+      const belowTop = buttonRect.bottom + gap;
+      const belowSpace = window.innerHeight - margin - belowTop;
+      let top: number;
+
+      if (drawerHeight <= belowSpace) {
+        top = belowTop;
+      } else if (buttonRect.top - gap - drawerHeight >= margin) {
+        top = buttonRect.top - gap - drawerHeight;
+      } else {
+        top = Math.max(margin, window.innerHeight - margin - drawerHeight);
+      }
+
+      const maxLeft = Math.max(margin, window.innerWidth - drawerWidth - margin);
+      const left = Math.max(margin, Math.min(buttonRect.right - drawerWidth, maxLeft));
+
+      setNotificationPosition((current) =>
+        current?.top === top &&
+        current.left === left &&
+        current.maxHeight === maxHeight
+          ? current
+          : { top, left, maxHeight }
+      );
+    };
+
+    positionNotificationDrawer();
+    window.addEventListener("resize", positionNotificationDrawer);
+    window.addEventListener("scroll", positionNotificationDrawer, true);
+
+    return () => {
+      window.removeEventListener("resize", positionNotificationDrawer);
+      window.removeEventListener("scroll", positionNotificationDrawer, true);
+    };
+  }, [openPanel]);
 
   // Debounced search suggestions and typo correction
   useEffect(() => {
@@ -285,7 +345,7 @@ export default function Header({
       {/* BRAND */}
       <div className="nav-brand">
         <img
-          src="/images/logo.png"
+          src="/images/logo.png?v=2"
           alt="M1"
           className="brand-mark-img"
         />
@@ -380,7 +440,7 @@ export default function Header({
           style={{
             width: "1px",
             height: "16px",
-            backgroundColor: "rgba(107, 99, 73, 0.35)",
+            backgroundColor: "rgba(255, 255, 255, 0.2)",
             margin: "0 2px",
             flexShrink: 0,
           }}
@@ -395,13 +455,13 @@ export default function Header({
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
-            background: filterDrawerOpen ? "rgba(42, 37, 23, 0.15)" : "transparent",
+            background: filterDrawerOpen ? "rgba(var(--accent-blue-rgb), 0.2)" : "transparent",
             border: "none",
             outline: "none",
             cursor: "pointer",
             padding: "4px 6px",
             borderRadius: "999px",
-            color: filterDrawerOpen || isFilterActive ? "#1a1710" : "#6b6349",
+            color: filterDrawerOpen || isFilterActive ? "var(--accent-blue-strong)" : "#cbd5e1",
             transition: "all .18s ease",
             flexShrink: 0,
             position: "relative",
@@ -436,7 +496,7 @@ export default function Header({
                 width: 6,
                 height: 6,
                 borderRadius: "50%",
-                backgroundColor: "#d6ad5c",
+                backgroundColor: "var(--accent-blue-strong)",
               }}
             />
           )}
@@ -603,8 +663,36 @@ export default function Header({
       {/* NAV UTILITY */}
       {/* NAV UTILITY */}
       <div className="nav-utility" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        {/* Theme Quick Switch (Light <-> Dark) */}
+        <button
+          type="button"
+          className="icon-btn"
+          title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          onClick={toggleTheme}
+        >
+          {theme === "dark" ? (
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+          ) : (
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          )}
+        </button>
+
         {/* Notifications */}
         <button
+          ref={notificationButtonRef}
           className="icon-btn"
           title="Notifications"
           aria-label="Notifications"
@@ -623,8 +711,8 @@ export default function Header({
               width: 6,
               height: 6,
               borderRadius: "50%",
-              backgroundColor: "#ffffff",
-              boxShadow: "0 0 6px rgba(255,255,255,0.8)",
+              backgroundColor: "var(--accent-blue-strong)",
+              boxShadow: "0 0 6px rgba(var(--accent-blue-rgb),0.8)",
             }}
           />
         </button>
@@ -681,7 +769,16 @@ export default function Header({
 
       {/* NOTIFICATIONS DRAWER */}
       {openPanel === "notifications" && (
-        <div className="drawer show" style={{ zIndex: 820 }}>
+        <div
+          ref={notificationDrawerRef}
+          className="drawer show notification-drawer"
+          style={{
+            top: notificationPosition?.top ?? 12,
+            left: notificationPosition?.left ?? 12,
+            maxHeight: notificationPosition?.maxHeight ?? "calc(100vh - 24px)",
+            visibility: notificationPosition ? "visible" : "hidden",
+          }}
+        >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
             <h3 style={{ margin: 0 }}>Notifications</h3>
             <button

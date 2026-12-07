@@ -93,7 +93,7 @@ export default function AdminPage() {
               width: '40px',
               height: '40px',
               border: '3px solid rgba(255,255,255,0.15)',
-              borderTopColor: '#cda45e',
+              borderTopColor: 'var(--accent-blue)',
               borderRadius: '50%',
               animation: 'spin 0.8s linear infinite',
             }}

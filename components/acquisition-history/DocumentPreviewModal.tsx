@@ -39,11 +39,11 @@ export default function DocumentPreviewModal({ docKey, acquisition, status, loiR
       >
         <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 sm:px-5 py-3.5">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-panel-2 border border-white/10 text-champagne">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-panel-2 border border-white/10 text-accent-blue-strong">
               <FileText size={14} />
             </div>
             <div className="min-w-0">
-              <p className="font-display text-base text-champagne truncate">{meta.title}</p>
+              <p className="font-display text-base text-accent-blue-strong truncate">{meta.title}</p>
               <p className="font-mono text-[9px] uppercase tracking-wider text-silver-dim truncate">
                 {meta.fileLabel(acquisition.id)}
               </p>
@@ -51,7 +51,7 @@ export default function DocumentPreviewModal({ docKey, acquisition, status, loiR
           </div>
           <button
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-silver transition hover:bg-white/5 hover:text-champagne"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-silver transition hover:bg-white/5 hover:text-accent-blue-strong"
             aria-label="Close preview"
           >
             <X size={15} />
@@ -59,7 +59,7 @@ export default function DocumentPreviewModal({ docKey, acquisition, status, loiR
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-4">
-          <div className="rounded-lg border border-white/10 bg-champagne text-bg p-5 sm:p-6 shadow-inner">
+          <div className="rounded-lg border border-white/10 bg-accent-blue-strong text-bg p-5 sm:p-6 shadow-inner">
             <div className="flex items-center justify-between mb-4 pb-3 border-b border-bg/10">
               <span className="font-display text-lg">M1 Marketplace</span>
               <span className="font-mono text-[9px] uppercase tracking-widest text-bg/50">

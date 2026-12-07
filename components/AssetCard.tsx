@@ -20,10 +20,17 @@ interface AssetCardProps {
   selected?: boolean;
   /** Minimal mode: image + full name only, no ribbon/price/meta. */
   minimal?: boolean;
+  /** Keep compact category/year metadata line visible even in minimal mode. */
+  showMetaInMinimal?: boolean;
+  /** Override bottom metadata line text (e.g. "7,500 NM · 16 PAX"). */
+  metaOverride?: string;
+  /** Optional luxury gold pill badge at top-left (used in E-Acquisition showroom). */
+  featuredPill?: boolean;
   /** Force the corner ribbon to show even in minimal mode. */
   showRibbon?: boolean;
-  colorTheme?: "coral" | "pink" | "purple" | "teal" | "caramel";
+  colorTheme?: "coral" | "pink" | "purple" | "teal" | "navy";
   onClick?: () => void;
+  onToggleCompare?: () => void;
 }
 
 export default function AssetCard({
@@ -42,8 +49,12 @@ export default function AssetCard({
   small = false,
   selected = false,
   minimal = false,
+  showMetaInMinimal = false,
+  metaOverride,
+  featuredPill = false,
   showRibbon = false,
   onClick,
+  onToggleCompare,
 }: AssetCardProps) {
   const [imgError, setImgError] = useState(false);
 
@@ -56,12 +67,36 @@ export default function AssetCard({
 
   return (
     <motion.div
-      className={`asset-card ${small ? "sf-card" : ""} ${suggestion ? "suggestion" : ""} ${selected ? "compare-selected" : ""} ${minimal ? "minimal-card" : ""}`}
+      className={`asset-card ${small ? "sf-card" : ""} ${suggestion ? "suggestion" : ""} ${selected ? "compare-selected" : ""} ${minimal ? "minimal-card" : ""} ${onToggleCompare ? "has-compare-btn" : ""}`}
       onClick={onClick}
+      onKeyDown={(event) => {
+        if (onClick && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          onClick();
+        }
+      }}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-label={onClick ? `View details for ${name}` : undefined}
       whileHover={{ y: -3 }}
       transition={{ duration: 0.2 }}
     >
       {!minimal && suggestion && <div className="m1-tag">M1 Suggestion</div>}
+      {featuredPill && <div className="card-featured-pill">Featured</div>}
+      {onToggleCompare && (
+        <button
+          type="button"
+          className={`card-compare-toggle ${selected ? "active" : ""}`}
+          aria-pressed={selected}
+          aria-label={selected ? `Remove ${name} from compare` : `Add ${name} to compare`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleCompare();
+          }}
+        >
+          {selected ? "✓ Selected" : "+ Compare"}
+        </button>
+      )}
       {shouldShowRibbon && activeRibbon && (
         <div className={`corner-ribbon ${activeRibbon}`}>
           <span>
@@ -89,7 +124,7 @@ export default function AssetCard({
             style={{
               width: "100%",
               height: "100%",
-              background: "linear-gradient(135deg, #1f232b 0%, #12141a 100%)",
+              background: "linear-gradient(135deg, var(--panel-2), var(--bg))",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -99,7 +134,7 @@ export default function AssetCard({
           >
             <span
               style={{
-                color: "rgba(212, 175, 120, 0.7)",
+                color: "var(--silver)",
                 fontSize: "11px",
                 fontWeight: 700,
                 letterSpacing: "0.08em",
@@ -137,14 +172,18 @@ export default function AssetCard({
           </div>
         )}
         <div className="name">{name}</div>
-        {!minimal && (
+        {(!minimal || showMetaInMinimal) && (
           <div className="mini-detail">
             <span>
-              {cat}
-              {year ? ` · ${year}` : ""}
-              {timeRemaining ? ` · ${timeRemaining}` : ""}
+              {metaOverride || (
+                <>
+                  {cat}
+                  {year ? ` · ${year}` : ""}
+                  {!minimal && timeRemaining ? ` · ${timeRemaining}` : ""}
+                </>
+              )}
             </span>
-            {loc && (
+            {!minimal && loc && (
               <span className="loc">
                 <span className="loc-dot" />
                 {loc}
