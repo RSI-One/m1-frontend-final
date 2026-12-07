@@ -16,6 +16,8 @@ export interface Jet {
   isNew?: boolean;
   isOffMarket?: boolean;
   year?: number;
+  passengerCapacity?: number | null;
+  rangeNm?: number | null;
 }
 
 export interface Yacht {
@@ -27,7 +29,7 @@ export interface Yacht {
 }
 
 export interface SfItem {
-  /** Backend listing UUID — present when this came from the API, absent for legacy mock data. */
+  /** Backend asset/listing UUID — present when this came from the API, absent for legacy mock data. */
   id?: string;
   name: string;
   cat: string;
@@ -42,6 +44,17 @@ export interface SfItem {
   loc?: string;
   /** Real listing description/blurb from the backend, when available. */
   description?: string;
+  /** True when this item comes from the manufacturer Asset catalog (not a seller Listing). */
+  isCatalogAsset?: boolean;
+  engine?: string;
+  rangeNm?: number | null;
+  passengerCapacity?: number | null;
+  cruiseSpeed?: string | number | null;
+  cabinVolume?: string | number | null;
+  mtowKg?: number | null;
+  productionStatus?: string | null;
+  website?: string | null;
+  marketValuation?: number | null;
 }
 
 export interface CompareSpec {

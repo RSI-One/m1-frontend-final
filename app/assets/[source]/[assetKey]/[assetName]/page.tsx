@@ -6,6 +6,7 @@ import AppShell from "../../../../../components/AppShell";
 import AssetModal from "../../../../../components/AssetModal";
 import {
   AssetSource,
+  getAssetDetailsHref,
   getAssetFallbackKey,
   slugify,
 } from "../../../../../lib/asset-navigation";
@@ -17,6 +18,8 @@ import {
   toSfItem,
 } from "../../../../../lib/api/listings";
 import { getListing } from "../../../../../lib/api/sellerListings";
+import { getEAcquisitionAssetById } from "../../../../../lib/api/eAcquisition";
+import { mapMatchToSfItem } from "../../../../../lib/wizardHelpers";
 import { sfAdditional, sfAlternative, sfFeatured, jets } from "../../../../../lib/data";
 import { Jet, SfItem } from "../../../../../lib/types";
 
@@ -43,6 +46,26 @@ function findStaticAsset(source: AssetSource, assetKey: string): Asset | null {
   return assets.find((asset) => getAssetFallbackKey(asset) === assetKey) ?? null;
 }
 
+function parsePriceNumeric(priceStr?: string): number {
+  if (!priceStr) return Number.POSITIVE_INFINITY;
+  const cleaned = priceStr.replace(/,/g, "").trim().toUpperCase();
+  const match = cleaned.match(/[\d.]+/);
+  if (!match) return Number.POSITIVE_INFINITY;
+  const num = parseFloat(match[0]);
+  if (!Number.isFinite(num)) return Number.POSITIVE_INFINITY;
+  if (cleaned.includes("M")) return num * 1_000_000;
+  if (cleaned.includes("K")) return num * 1_000;
+  return num;
+}
+
+function sortJetsByPriceAsc(list: Jet[]): Jet[] {
+  return [...list].sort((a, b) => {
+    const diff = parsePriceNumeric(a.price) - parsePriceNumeric(b.price);
+    if (diff !== 0) return diff;
+    return a.name.localeCompare(b.name);
+  });
+}
+
 function getListingId(item: { id?: string; listing_id?: string }): string | undefined {
   return item.listing_id || item.id;
 }
@@ -54,6 +77,7 @@ function AssetDetailsContent({ source, assetKey, assetName }: {
 }) {
   const router = useRouter();
   const [asset, setAsset] = useState<Asset | null>(null);
+  const [switchableListings, setSwitchableListings] = useState<Jet[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -61,6 +85,27 @@ function AssetDetailsContent({ source, assetKey, assetName }: {
     let cancelled = false;
 
     async function loadAsset() {
+      const carouselsPromise =
+        source === "jet" ? getCarousels().catch(() => null) : Promise.resolve(null);
+
+      carouselsPromise.then((carouselsData) => {
+        if (cancelled || !carouselsData) return;
+        const poolRaw = [...carouselsData.featured, ...carouselsData.verified];
+        const deduped = new Map<string, Jet>();
+        for (const item of poolRaw) {
+          const jetItem = toJet(item);
+          const key = jetItem.id || getAssetFallbackKey(jetItem);
+          if (!deduped.has(key)) {
+            deduped.set(key, jetItem);
+          }
+        }
+        if (deduped.size > 0) {
+          setSwitchableListings(sortJetsByPriceAsc(Array.from(deduped.values())));
+        } else {
+          setSwitchableListings(sortJetsByPriceAsc(jets));
+        }
+      });
+
       const staticAsset = findStaticAsset(source, assetKey);
       if (staticAsset) {
         setAsset(staticAsset);
@@ -68,12 +113,27 @@ function AssetDetailsContent({ source, assetKey, assetName }: {
         return;
       }
 
+      let foundInAvailableSources = false;
+
+      if (source === "sf") {
+        try {
+          const catalogAsset = await getEAcquisitionAssetById(assetKey);
+          if (!cancelled && catalogAsset) {
+            setAsset(mapMatchToSfItem(catalogAsset));
+            setLoading(false);
+            return;
+          }
+        } catch (reason) {
+          console.debug("Asset ID not found in manufacturer catalog, checking public listings:", reason);
+        }
+      }
+
       const searchName = assetName.replace(/-/g, " ");
       const publicResults = await Promise.allSettled([
         getAllListings({ search: searchName, limit: 100 }),
-        getCarousels(),
+        carouselsPromise.then((res) => res ?? { featured: [], verified: [], new: [], general: [] }),
       ]);
-      let foundInAvailableSources = publicResults.some((result) => result.status === "fulfilled");
+      foundInAvailableSources = publicResults.some((result) => result.status === "fulfilled");
 
       const publicItems = publicResults.flatMap((result) => {
         if (result.status === "rejected") {
@@ -137,6 +197,8 @@ function AssetDetailsContent({ source, assetKey, assetName }: {
     };
   }, [assetKey, assetName, source]);
 
+  const backHref = source === "sf" ? "/search" : "/";
+
   if (loading) {
     return <div className="asset-details-status">Loading asset details…</div>;
   }
@@ -145,14 +207,34 @@ function AssetDetailsContent({ source, assetKey, assetName }: {
     return (
       <div className="asset-details-status" role="alert">
         <p>{error || "This asset could not be found."}</p>
-        <button type="button" onClick={() => router.push("/")}>
-          Back to marketplace
+        <button type="button" onClick={() => router.push(backHref)}>
+          {source === "sf" ? "Back to Match Your Jet" : "Back to marketplace"}
         </button>
       </div>
     );
   }
 
-  return <AssetModal asset={asset} onClose={() => router.push("/")} presentation="page" />;
+  const handleSwitchListing = (nextAsset: Asset) => {
+    setAsset(nextAsset);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(
+        null,
+        "",
+        getAssetDetailsHref(source, nextAsset),
+      );
+    }
+  };
+
+  return (
+    <AssetModal
+      asset={asset}
+      assetMode={source === "sf" ? "asset" : "listing"}
+      switchableListings={source === "jet" ? switchableListings : undefined}
+      onSwitchAsset={source === "jet" ? handleSwitchListing : undefined}
+      onClose={() => router.push(backHref)}
+      presentation="page"
+    />
+  );
 }
 
 export default function AssetDetailsPage({ params }: AssetPageProps) {
@@ -163,7 +245,7 @@ export default function AssetDetailsPage({ params }: AssetPageProps) {
   const source = params.source;
 
   return (
-    <AppShell showHeader={false}>
+    <AppShell>
       {() => (
         <AssetDetailsContent
           source={source}

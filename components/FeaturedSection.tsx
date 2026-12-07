@@ -5,7 +5,8 @@ import { Jet } from "../lib/types";
 import { jets } from "../lib/data";
 import AssetCard from "./AssetCard";
 import CarouselRow from "./CarouselRow";
-import { useSite, parsePriceToM } from "../lib/site-context";
+import { useSite } from "../lib/site-context";
+import { filterJetsByCriteria } from "../lib/listingFilters";
 import { getCarousels, toJet, trackListingView } from "../lib/api/listings";
 import { smartSearch, searchResultToJet } from "../lib/api/search";
 
@@ -16,7 +17,18 @@ export default function FeaturedSection({
   onOpenAsset: (jet: Jet) => void;
   showAll?: boolean;
 }) {
-  const { search, setSearch, didYouMean, setDidYouMean, maxBudget, showAllListings } = useSite();
+  const {
+    search,
+    setSearch,
+    didYouMean,
+    setDidYouMean,
+    maxBudget,
+    jetType,
+    minPassengers,
+    minRange,
+    minYear,
+    showAllListings,
+  } = useSite();
 
   const [featured, setFeatured] = useState<Jet[]>([]);
   const [searchResults, setSearchResults] = useState<Jet[] | null>(null);
@@ -90,9 +102,12 @@ export default function FeaturedSection({
   };
 
   const pool = searchResults !== null ? searchResults : (showAll || showAllListings ? featured : featured.slice(0, 6));
-  const filtered = pool.filter((jet) => {
-    const matchesBudget = parsePriceToM(jet.price) <= maxBudget;
-    return matchesBudget;
+  const filtered = filterJetsByCriteria(pool, {
+    maxBudget,
+    jetType,
+    minPassengers,
+    minRange,
+    minYear,
   });
 
   const sectionTitle = search.trim()

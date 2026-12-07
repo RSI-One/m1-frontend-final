@@ -2,7 +2,9 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
+  getAssetOverview,
   jets,
   sfAdditional,
   sfAlternative,
@@ -18,6 +20,9 @@ interface AssetModalProps {
   asset: Asset | null;
   onClose: () => void;
   presentation?: "modal" | "page";
+  assetMode?: "asset" | "listing";
+  switchableListings?: Jet[];
+  onSwitchAsset?: (nextAsset: Asset) => void;
 }
 
 type TabKey = "details" | "documents";
@@ -101,7 +106,11 @@ export default function AssetModal({
   asset,
   onClose,
   presentation = "modal",
+  assetMode,
+  switchableListings,
+  onSwitchAsset,
 }: AssetModalProps) {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabKey>("details");
   const [activeImage, setActiveImage] = useState(0);
   const [isSaved, setIsSaved] = useState(false);
@@ -168,7 +177,7 @@ export default function AssetModal({
     return sfSpecsFor({
       name: asset.name,
       cat: asset.cat || "Light Jet",
-      year: isSfItem(asset) ? asset.year : 2023,
+      year: isSfItem(asset) ? asset.year : (asset.year || 2023),
     });
   }, [asset]);
 
@@ -178,13 +187,23 @@ export default function AssetModal({
     setIsSaved(false);
   }, [asset]);
 
+  const isPage = presentation === "page";
+  const isAssetWindowForMemo = asset ? (assetMode ? assetMode === "asset" : isSfItem(asset)) : false;
+  const variantForMemo = asset?.cat || "Aircraft";
+  const overview = useMemo(
+    () => (asset && isAssetWindowForMemo ? getAssetOverview(asset.name, variantForMemo) : null),
+    [asset, isAssetWindowForMemo, variantForMemo],
+  );
+
   if (!asset) return null;
 
   const { make, model } = getMakeAndModel(asset.name);
-  const variant = asset.cat || "Aircraft";
-  const year = isSfItem(asset) ? asset.year : specs?.year || 2023;
+  const variant = variantForMemo;
+  const year = isSfItem(asset) ? asset.year : (asset.year || specs?.year || 2023);
+  const isAssetWindow = isAssetWindowForMemo;
+  const sfDetails = isSfItem(asset) ? asset : null;
 
-  const isVerified = Boolean(
+  const isVerified = !isAssetWindow && Boolean(
     ("verified" in asset && asset.verified) ||
       ("is_verified" in asset && (asset as unknown as { is_verified: boolean }).is_verified) ||
       ("verification_status" in asset &&
@@ -192,7 +211,7 @@ export default function AssetModal({
           (asset as unknown as { verification_status: string }).verification_status === "approved"))
   );
 
-  const isFeatured = Boolean(
+  const isFeatured = !isAssetWindow && Boolean(
     ("featured" in asset && asset.featured) ||
       ("is_featured" in asset && (asset as unknown as { is_featured: boolean }).is_featured) ||
       ("featured_status" in asset && (asset as unknown as { featured_status: boolean }).featured_status)
@@ -201,11 +220,15 @@ export default function AssetModal({
   const priceDisplay =
     ("price" in asset && asset.price && asset.price !== "$0.0M")
       ? asset.price
+      : isAssetWindow
+      ? overview?.avgMarketPrice || specs?.price || "Market Valuation N/A"
       : specs?.price || "Price on request";
 
   const descriptionText =
     ("description" in asset && asset.description)
       ? asset.description
+      : isAssetWindow
+      ? `Standardized manufacturer specification profile for the ${asset.name} (${variant}). Explore performance benchmarks, cabin configurations, and historical market valuations.`
       : `Exceptional ${variant.toLowerCase()} in carefully maintained condition. This aircraft combines outstanding performance, comfort and a refined cabin experience.`;
 
   const nextPhoto = () => {
@@ -223,7 +246,37 @@ export default function AssetModal({
   };
 
   const activePhoto = photos[activeImage] || photos[0];
-  const isPage = presentation === "page";
+
+  const matchedSwitchIdx =
+    isPage && !isAssetWindow && switchableListings && switchableListings.length > 1
+      ? switchableListings.findIndex(
+          (item) =>
+            (asset.id && item.id === asset.id) ||
+            item.name.toLowerCase() === asset.name.toLowerCase(),
+        )
+      : -1;
+
+  const showListingSwitcher = Boolean(
+    isPage &&
+      !isAssetWindow &&
+      (isVerified || isFeatured || matchedSwitchIdx >= 0) &&
+      switchableListings &&
+      switchableListings.length > 1 &&
+      onSwitchAsset,
+  );
+
+  const activeSwitchIdx = matchedSwitchIdx >= 0 ? matchedSwitchIdx : 0;
+  const totalSwitchable = switchableListings?.length ?? 0;
+  const isAtFirst = activeSwitchIdx <= 0;
+  const isAtLast = activeSwitchIdx >= totalSwitchable - 1;
+
+  const handleStepListing = (delta: number) => {
+    if (!switchableListings || !onSwitchAsset || totalSwitchable <= 1) return;
+    const nextIdx = Math.max(0, Math.min(totalSwitchable - 1, activeSwitchIdx + delta));
+    if (nextIdx === activeSwitchIdx) return;
+    const target = switchableListings[nextIdx];
+    if (target) onSwitchAsset(target);
+  };
 
   return (
     <AnimatePresence>
@@ -238,9 +291,47 @@ export default function AssetModal({
           }}
         >
           {isPage && (
-            <button type="button" className="asset-details-back" onClick={onClose}>
-              ← Back to marketplace
-            </button>
+            <div className="asset-details-topbar">
+              <button type="button" className="asset-details-back" onClick={onClose}>
+                {isAssetWindow ? "← Back to Match Your Jet" : "← Back to marketplace"}
+              </button>
+
+              {showListingSwitcher && (
+                <div className="asset-details-right-stack">
+                  <div className="asset-details-switcher" aria-label="Switch verified or featured listings">
+                    <button
+                      type="button"
+                      className="asset-switcher-btn"
+                      disabled={isAtFirst}
+                      onClick={() => handleStepListing(-1)}
+                      aria-label="Previous listing"
+                    >
+                      ‹ Prev
+                    </button>
+                    <span className="asset-switcher-count">
+                      {String(activeSwitchIdx + 1).padStart(2, "0")} / {String(totalSwitchable).padStart(2, "0")}
+                    </span>
+                    <button
+                      type="button"
+                      className="asset-switcher-btn"
+                      disabled={isAtLast}
+                      onClick={() => handleStepListing(1)}
+                      aria-label="Next listing"
+                    >
+                      Next ›
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="asset-dial-filter-btn"
+                    onClick={() => router.push("/listings")}
+                  >
+                    Filter Fleet by Dials →
+                  </button>
+                </div>
+              )}
+            </div>
           )}
           <motion.div
             className="asset-modal-v2"
@@ -252,7 +343,7 @@ export default function AssetModal({
             exit={{ scale: 0.96, opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            {/* Hero Image Section */}
+            {/* Card 1: Centered Hero Image Section */}
             <div className="asset-modal-hero">
               {activePhoto?.url ? (
                 <img
@@ -266,8 +357,19 @@ export default function AssetModal({
 
               {/* Status Badges */}
               <div className="asset-modal-badges">
-                {isVerified && <span className="asset-modal-pill verified">✓ VERIFIED</span>}
-                {isFeatured && <span className="asset-modal-pill featured">★ FEATURED</span>}
+                {isAssetWindow ? (
+                  <>
+                    <span className="asset-modal-pill">MANUFACTURER ASSET</span>
+                    {sfDetails?.productionStatus && (
+                      <span className="asset-modal-pill">{sfDetails.productionStatus.toUpperCase()}</span>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {isVerified && <span className="asset-modal-pill verified">✓ VERIFIED</span>}
+                    {isFeatured && <span className="asset-modal-pill featured">★ FEATURED</span>}
+                  </>
+                )}
               </div>
 
               {/* Close Button */}
@@ -338,45 +440,54 @@ export default function AssetModal({
                 </div>
               )}
 
-              {/* Asking Price & Availability */}
+              {/* Asking Price / Estimated Market Valuation */}
               <div className="asset-modal-price">
-                <span>ASKING PRICE</span>
+                <span>{isAssetWindow ? "EST. MARKET VALUE" : "ASKING PRICE"}</span>
                 <strong>{priceDisplay}</strong>
-                <em>AVAILABLE</em>
+                <em>{isAssetWindow ? (sfDetails?.productionStatus || "REFERENCE SPEC") : "AVAILABLE"}</em>
               </div>
             </div>
 
-            {/* Navigation Tabs */}
-            <div className="asset-modal-tabs">
+            {/* Card 2: Details, Documents & Actions */}
+            <div className="asset-modal-body-card">
+              {/* Navigation Tabs */}
+              <div className="asset-modal-tabs">
               <button
                 type="button"
                 className={`asset-modal-tab ${activeTab === "details" ? "active" : ""}`}
                 onClick={() => setActiveTab("details")}
               >
-                ASSET DETAILS
+                {isAssetWindow ? "MANUFACTURER SPECIFICATIONS" : "ASSET DETAILS"}
               </button>
-              <button
-                type="button"
-                className={`asset-modal-tab ${activeTab === "documents" ? "active" : ""}`}
-                onClick={() => setActiveTab("documents")}
-              >
-                DOCUMENTS
-              </button>
+              {!isAssetWindow && (
+                <button
+                  type="button"
+                  className={`asset-modal-tab ${activeTab === "documents" ? "active" : ""}`}
+                  onClick={() => setActiveTab("documents")}
+                >
+                  DOCUMENTS
+                </button>
+              )}
             </div>
 
             {/* Main Content Area */}
             <div className="asset-modal-content">
-              {activeTab === "details" ? (
+              {activeTab === "details" || isAssetWindow ? (
                 <div className="details-panel">
-                  {/* Left Column: Asset Specs */}
+                  {/* Left Column: Asset or Listing Specs */}
                   <div className="details-column">
-                    <span className="modal-kicker">ASSET DETAILS</span>
+                    <span className="modal-kicker">
+                      {isAssetWindow ? "MANUFACTURER OVERVIEW" : "ASSET DETAILS"}
+                    </span>
                     <h2>{model}</h2>
-                    <p className="asset-subtitle">{variant} - {year}</p>
+                    <p className="asset-subtitle">
+                      {variant}
+                      {year ? ` · ${isAssetWindow ? `Introduced ${year}` : year}` : ""}
+                    </p>
 
                     <div className="modal-spec-grid">
                       <div>
-                        <small>MAKE</small>
+                        <small>{isAssetWindow ? "MANUFACTURER" : "MAKE"}</small>
                         <strong>{make}</strong>
                       </div>
                       <div>
@@ -384,81 +495,118 @@ export default function AssetModal({
                         <strong>{model}</strong>
                       </div>
                       <div>
-                        <small>VARIANT</small>
+                        <small>{isAssetWindow ? "CATEGORY" : "VARIANT"}</small>
                         <strong>{variant}</strong>
                       </div>
                       <div>
-                        <small>YEAR</small>
-                        <strong>{year}</strong>
+                        <small>{isAssetWindow ? "LAUNCH YEAR" : "YEAR"}</small>
+                        <strong>{year || overview?.launchYear || "—"}</strong>
                       </div>
                       <div>
                         <small>ENGINE</small>
-                        <strong>{specs?.engine || "Williams International FJ44"}</strong>
+                        <strong>{sfDetails?.engine || overview?.engine || specs?.engine || "Factory Turbine"}</strong>
                       </div>
                       <div>
-                        <small>SEATS</small>
-                        <strong>{specs?.passengers || 6} pax</strong>
+                        <small>{isAssetWindow ? "MAX PAX" : "SEATS"}</small>
+                        <strong>{sfDetails?.passengerCapacity || overview?.passengers || specs?.passengers || 6} pax</strong>
                       </div>
                       <div>
                         <small>RANGE</small>
-                        <strong>{(specs?.range || 2128).toLocaleString()} NM</strong>
+                        <strong>{(sfDetails?.rangeNm || overview?.range || specs?.range || 2128).toLocaleString()} NM</strong>
                       </div>
                       <div>
                         <small>CRUISE</small>
-                        <strong>{specs?.cruise || 429} kt</strong>
-                      </div>
-                    </div>
-
-                    <div className="asset-detail-badges">
-                      {isVerified && <span>✓ VERIFIED</span>}
-                      <span>{variant.toUpperCase()}</span>
-                    </div>
-
-                    <div className="health-row">
-                      <div>
-                        <small>TOTAL FLIGHT HOURS</small>
-                        <strong>{specs?.hours || 300} hrs</strong>
-                      </div>
-                      <div>
-                        <div className="health-score">
-                          <b>{specs?.health || 98}</b>
-                          <span>
-                            HEALTH SCORE
-                            <strong>Excellent</strong>
-                          </span>
-                        </div>
+                        <strong>{sfDetails?.cruiseSpeed || specs?.cruise || 429} kt</strong>
                       </div>
                     </div>
                   </div>
 
-                  {/* Right Column: Description, Reason & Cabin Dimensions */}
+                  {/* Right Column */}
                   <div className="details-column">
-                    <span className="modal-kicker">DESCRIPTION</span>
+                    <span className="modal-kicker">
+                      {isAssetWindow ? "MODEL PROFILE" : "DESCRIPTION"}
+                    </span>
                     <p className="asset-description">{descriptionText}</p>
 
-                    <div className="reason-box">
-                      <small>REASON FOR SELLING</small>
-                      <em>Owner upgrading to larger platform</em>
-                    </div>
+                    {isAssetWindow ? (
+                      <div className="reason-box">
+                        <small>CABIN CONFIGURATIONS</small>
+                        <em>{(overview?.cabinOptions || ["Executive Layout", "Conference Club"]).join(" · ")}</em>
+                      </div>
+                    ) : (
+                      <div className="reason-box">
+                        <small>REASON FOR SELLING</small>
+                        <em>Owner upgrading to larger platform</em>
+                      </div>
+                    )}
 
                     <div className="mini-spec-grid">
                       <div>
-                        <small>CABIN LENGTH</small>
-                        <strong>{specs?.cabin || 18} ft</strong>
+                        <small>{isAssetWindow && sfDetails?.cabinVolume ? "CABIN VOLUME" : "CABIN LENGTH"}</small>
+                        <strong>
+                          {isAssetWindow && sfDetails?.cabinVolume
+                            ? `${sfDetails.cabinVolume} cu ft`
+                            : `${specs?.cabin || 18} ft`}
+                        </strong>
                       </div>
                       <div>
-                        <small>CABIN HEIGHT</small>
-                        <strong>4.8 ft</strong>
+                        <small>{isAssetWindow && sfDetails?.mtowKg ? "MTOW" : "CABIN HEIGHT"}</small>
+                        <strong>
+                          {isAssetWindow && sfDetails?.mtowKg
+                            ? `${sfDetails.mtowKg.toLocaleString()} kg`
+                            : "4.8 ft"}
+                        </strong>
                       </div>
                       <div>
                         <small>MAX ALTITUDE</small>
                         <strong>FL{specs?.maxAlt || 450}</strong>
                       </div>
                       <div>
-                        <small>LOCATION</small>
-                        <strong>{asset.loc || "Worldwide"}</strong>
+                        <small>{isAssetWindow ? "PRODUCTION" : "LOCATION"}</small>
+                        <strong>
+                          {isAssetWindow
+                            ? sfDetails?.productionStatus || overview?.lastProduction || "Active"
+                            : asset.loc || "Worldwide"}
+                        </strong>
                       </div>
                     </div>
+
+                    <div className="asset-detail-badges">
+                      {isVerified && <span>✓ VERIFIED</span>}
+                      <span>{variant.toUpperCase()}</span>
+                      {isAssetWindow && sfDetails?.productionStatus && (
+                        <span>{sfDetails.productionStatus.toUpperCase()}</span>
+                      )}
+                    </div>
+
+                    {isAssetWindow ? (
+                      <div className="health-row">
+                        <div>
+                          <small>BRAND-NEW RANGE</small>
+                          <strong>{overview?.brandNewPriceRange || priceDisplay}</strong>
+                        </div>
+                        <div>
+                          <small>PRE-OWNED MARKET</small>
+                          <strong>{overview?.usedPriceRange || "Varies by year"}</strong>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="health-row">
+                        <div>
+                          <small>TOTAL FLIGHT HOURS</small>
+                          <strong>{specs?.hours || 300} hrs</strong>
+                        </div>
+                        <div>
+                          <div className="health-score">
+                            <b>{specs?.health || 98}</b>
+                            <span>
+                              HEALTH SCORE
+                              <strong>Excellent</strong>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               ) : (
@@ -506,52 +654,79 @@ export default function AssetModal({
                 <span>{isSaved ? "♥" : "♡"}</span> {isSaved ? "Saved" : "Save"}
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  showToast(`Opening private communication channel for ${model}…`);
-                  onClose();
-                }}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
-                Chat
-              </button>
+              {isAssetWindow ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      router.push(`/listings?model=${encodeURIComponent(asset.name)}`);
+                    }}
+                  >
+                    Find This Aircraft →
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  showToast(`Meeting requested for ${model}. Our advisory desk will schedule the conference.`);
-                }}
-              >
-                Organize Meeting
-              </button>
+                  <button
+                    type="button"
+                    className="start-acquisition-button"
+                    onClick={() => {
+                      showToast(`Sourcing inquiry opened for ${model}.`);
+                      onClose();
+                    }}
+                  >
+                    Request Sourcing →
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      showToast(`Opening private communication channel for ${model}…`);
+                      onClose();
+                    }}
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                    Chat
+                  </button>
 
-              <button
-                type="button"
-                className="start-acquisition-button"
-                onClick={() => {
-                  showToast(`Acquisition process initiated for ${model}.`);
-                  onClose();
-                }}
-              >
-                Start Acquisition →
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      showToast(`Meeting requested for ${model}. Our advisory desk will schedule the conference.`);
+                    }}
+                  >
+                    Organize Meeting
+                  </button>
 
-              <button
-                type="button"
-                className="report-button"
-                onClick={() => {
-                  showToast("Listing flagged for compliance review.");
-                }}
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
-                  <line x1="4" y1="22" x2="4" y2="15" />
-                </svg>
-                Report
-              </button>
+                  <button
+                    type="button"
+                    className="start-acquisition-button"
+                    onClick={() => {
+                      showToast(`Acquisition process initiated for ${model}.`);
+                      onClose();
+                    }}
+                  >
+                    Start Acquisition →
+                  </button>
+
+                  <button
+                    type="button"
+                    className="report-button"
+                    onClick={() => {
+                      showToast("Listing flagged for compliance review.");
+                    }}
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                      <line x1="4" y1="22" x2="4" y2="15" />
+                    </svg>
+                    Report
+                  </button>
+                </>
+              )}
+              </div>
             </div>
           </motion.div>
         </motion.div>

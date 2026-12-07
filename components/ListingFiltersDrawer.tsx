@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSite, BUDGET_MIN, BUDGET_MAX } from "../lib/site-context";
+import FilterRotaryMeter from "./FilterRotaryMeter";
 
 export default function ListingFiltersDrawer({
   zIndex = 9999,
@@ -109,46 +110,42 @@ export default function ListingFiltersDrawer({
         </div>
         <p>Refine displayed fleet assets.</p>
 
-        {/* Max Budget */}
-        <div style={{ marginTop: 20 }}>
-          <label
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              fontSize: 13,
-              fontWeight: 700,
-            }}
-          >
-            <span>Max Budget</span>
-            <span style={{ color: "var(--accent-blue-strong)" }}>${maxBudget}M</span>
-          </label>
+        {/* Subtle Round Meters for Pricing & Range */}
+        <div className="drawer-meters-grid">
+          <div className="drawer-meter-card">
+            <div className="drawer-meter-card-head">
+              <span>Max Budget</span>
+              <span className="drawer-meter-card-val">${maxBudget}M</span>
+            </div>
+            <FilterRotaryMeter
+              label="PRICE CAP"
+              value={maxBudget}
+              min={BUDGET_MIN}
+              max={BUDGET_MAX}
+              displayValue={`$${maxBudget}M`}
+              minLabel={`$${BUDGET_MIN}M`}
+              maxLabel={`$${BUDGET_MAX}M`}
+              onChange={setMaxBudget}
+            />
+          </div>
 
-          <input
-            type="range"
-            aria-label="Maximum budget"
-            min={BUDGET_MIN}
-            max={BUDGET_MAX}
-            step={1}
-            value={maxBudget}
-            onChange={(e) => setMaxBudget(Number(e.target.value))}
-            style={{
-              width: "100%",
-              marginTop: 10,
-              accentColor: "var(--accent-blue)",
-            }}
-          />
-
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              fontSize: 11,
-              color: "var(--muted)",
-              marginTop: 4,
-            }}
-          >
-            <span>${BUDGET_MIN}M</span>
-            <span>${BUDGET_MAX}M</span>
+          <div className="drawer-meter-card">
+            <div className="drawer-meter-card-head">
+              <span>Min Range</span>
+              <span className="drawer-meter-card-val">
+                {minRange === 0 ? "Any" : `${minRange.toLocaleString()} NM`}
+              </span>
+            </div>
+            <FilterRotaryMeter
+              label="RANGE"
+              value={Math.round(minRange / 100)}
+              min={0}
+              max={70}
+              displayValue={minRange === 0 ? "Any" : `${minRange}`}
+              minLabel="0"
+              maxLabel="7,000"
+              onChange={(step) => setMinRange(step * 100)}
+            />
           </div>
         </div>
 
@@ -159,14 +156,14 @@ export default function ListingFiltersDrawer({
             borderTop: "none",
             paddingTop: 14,
             flexDirection: "column",
-            gap: 10,
+            gap: 8,
           }}
         >
           <label style={{ fontSize: 12, opacity: 0.8 }}>Jet Type</label>
           <select
             value={jetType}
             onChange={(e) => setJetType(e.target.value)}
-            style={{ width: "100%", padding: "6px 8px" }}
+            style={{ width: "100%", padding: "7px 10px" }}
           >
             <option value="">Any</option>
             <option value="LIGHT_JET">Light Jet</option>
@@ -180,50 +177,32 @@ export default function ListingFiltersDrawer({
           </select>
         </div>
 
-        {/* Min Passengers */}
+        {/* Min Passengers (simple dropdown) */}
         <div
           className="mini"
           style={{
             borderTop: "none",
-            paddingTop: 4,
+            paddingTop: 6,
             flexDirection: "column",
-            gap: 10,
+            gap: 8,
           }}
         >
-          <div className="badge">Min Passengers: {minPassengers}</div>
-          <input
-            type="range"
+          <label style={{ fontSize: 12, opacity: 0.8 }}>Min Passengers</label>
+          <select
             aria-label="Minimum passengers"
-            min={0}
-            max={20}
-            step={1}
             value={minPassengers}
             onChange={(e) => setMinPassengers(Number(e.target.value))}
-            style={{ width: "100%" }}
-          />
-        </div>
-
-        {/* Min Range */}
-        <div
-          className="mini"
-          style={{
-            borderTop: "none",
-            paddingTop: 4,
-            flexDirection: "column",
-            gap: 10,
-          }}
-        >
-          <div className="badge">Min Range: {minRange} NM</div>
-          <input
-            type="range"
-            aria-label="Minimum range"
-            min={0}
-            max={7000}
-            step={100}
-            value={minRange}
-            onChange={(e) => setMinRange(Number(e.target.value))}
-            style={{ width: "100%" }}
-          />
+            style={{ width: "100%", padding: "7px 10px" }}
+          >
+            <option value={0}>Any</option>
+            <option value={4}>4+ passengers</option>
+            <option value={6}>6+ passengers</option>
+            <option value={8}>8+ passengers</option>
+            <option value={10}>10+ passengers</option>
+            <option value={12}>12+ passengers</option>
+            <option value={16}>16+ passengers</option>
+            <option value={19}>19+ passengers</option>
+          </select>
         </div>
 
         {/* Buttons */}

@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState, useCallback } from "react";
 import CarouselRow from "./CarouselRow";
 import AssetCard from "./AssetCard";
 import { Jet } from "../lib/types";
-import { useSite, parsePriceToM } from "../lib/site-context";
+import { useSite } from "../lib/site-context";
+import { filterJetsByCriteria } from "../lib/listingFilters";
 import { getMyListings } from "../lib/api/sellerListings";
 import { sellerListingToJet } from "../lib/api/listings";
 import { ApiError } from "../lib/api/client";
@@ -20,7 +21,7 @@ export default function ActiveListingsSection({
   onOpenNewListing,
   refreshTrigger = 0,
 }: ActiveListingsSectionProps) {
-  const { search, maxBudget, jetType, user } = useSite();
+  const { search, maxBudget, jetType, minPassengers, minRange, minYear, user } = useSite();
   const [listings, setListings] = useState<Jet[]>([]);
   const [loading, setLoading] = useState(false);
   const [authError, setAuthError] = useState(false);
@@ -56,25 +57,18 @@ export default function ActiveListingsSection({
     return loadListings();
   }, [loadListings, refreshTrigger]);
 
-  const filtered = useMemo(() => {
-    return listings.filter((j) => {
-      const q = search.trim().toLowerCase();
-      if (q && !(j.name.toLowerCase().includes(q) || j.cat.toLowerCase().includes(q))) {
-        return false;
-      }
-      const priceM = parsePriceToM(j.price);
-      if (priceM > 0 && priceM > maxBudget) {
-        return false;
-      }
-      if (jetType) {
-        const typeClean = jetType.toLowerCase().replace(/_/g, " ");
-        if (j.cat && !j.cat.toLowerCase().includes(typeClean)) {
-          return false;
-        }
-      }
-      return true;
-    });
-  }, [listings, search, maxBudget, jetType]);
+  const filtered = useMemo(
+    () =>
+      filterJetsByCriteria(listings, {
+        search,
+        maxBudget,
+        jetType,
+        minPassengers,
+        minRange,
+        minYear,
+      }),
+    [listings, search, maxBudget, jetType, minPassengers, minRange, minYear],
+  );
 
   // If user is not logged in, don't show the seller section
   if (!user && authError) return null;

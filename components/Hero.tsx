@@ -12,20 +12,19 @@ export default function Hero() {
       transition={{ duration: 0.4 }}
     >
       <div className="hero-text">
-        <div className="hero-label">M1 · Private Acquisition</div>
-        <h1>E-Acquisition Engine</h1>
-        <p>Find the perfect aircraft for your mission.</p>
-        <Link
-          href="/search"
-          className="btn-sharp btn-dark-active"
-        >
-          Start Your Search
-        </Link>
-        <div className="hero-dots">
-          <span className="hero-dot active" />
-          <span className="hero-dot" />
-          <span className="hero-dot" />
-          <span className="hero-dot" />
+        <div className="hero-top-block">
+          <div className="hero-label">M1 · Private Acquisition</div>
+          <h1>Match Your Jet</h1>
+        </div>
+
+        <div className="hero-cta-block">
+          <Link
+            href="/search"
+            className="btn-sharp btn-dark-active"
+          >
+            Start Your Search
+          </Link>
+          <p>Tell us your mission and find the aircraft that fits your needs.</p>
         </div>
       </div>
       <div className="hero-img">

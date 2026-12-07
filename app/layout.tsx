@@ -5,10 +5,10 @@ import "./admin-globals.css";
 import { SiteProvider } from "../lib/site-context";
 
 export const metadata: Metadata = {
-  title: "M1 Marketplace - E-Acquisition Engine",
+  title: "M1 Marketplace - Match Your Jet",
   description: "M1 - Private Acquisition Marketplace",
   icons: {
-    icon: '/m1-favicon.png',
+    icon: '/m1-favicon.png?v=3',
   },
 };
 

@@ -110,7 +110,6 @@ export default function FloatingNavbar({
   const handleMenuItem = (label: string) => {
     if (label.startsWith("Theme:") || label.startsWith("Switch to")) {
       toggleTheme();
-      showToast(theme === "light" ? "Switched to Dark Mode" : "Switched to Light Mode");
       return;
     }
 
@@ -276,7 +275,7 @@ export default function FloatingNavbar({
             title="Publish New Asset"
             aria-label="Publish New Asset"
             onClick={onOpenNewListing}
-            className="group flex items-center justify-center h-9 w-9 rounded-full bg-[var(--accent-blue)] hover:bg-[var(--accent-blue)] text-white border border-[var(--accent-blue)] transition-all duration-200 cursor-pointer"
+            className="group flex items-center justify-center h-9 w-9 rounded-full bg-[var(--accent-blue)] hover:brightness-110 text-white border border-[var(--wiz-active-border)] transition-all duration-200 cursor-pointer shadow-sm"
           >
             <svg
               width="20"
@@ -380,13 +379,13 @@ export default function FloatingNavbar({
         <div
           className="overlay"
           onClick={() => setOpenPanel(null)}
-          style={{ position: "fixed", inset: 0, zIndex: 190 }}
+          style={{ position: "fixed", inset: 0, zIndex: 955 }}
         />
       )}
 
-      {/* ── Extended Menu Drawer (Right Side) ── */}
+      {/* ── Extended Menu Drawer (Right Side, Top-to-Bottom) ── */}
       {openPanel === "menu" && (
-        <div className="drawer show" style={{ zIndex: 200 }}>
+        <div className="drawer menu-drawer show" style={{ zIndex: 960 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
             <h3 style={{ margin: 0 }}>Marketplace Index</h3>
             <button
@@ -418,10 +417,7 @@ export default function FloatingNavbar({
             <div className="drawer-theme-toggle-group">
               <button
                 type="button"
-                onClick={() => {
-                  setTheme("dark");
-                  showToast("Dark Mode activated");
-                }}
+                onClick={() => setTheme("dark")}
                 className={`drawer-theme-btn ${theme === "dark" ? "active" : ""}`}
                 title="Dark Mode"
               >
@@ -429,10 +425,7 @@ export default function FloatingNavbar({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setTheme("light");
-                  showToast("Light Mode activated");
-                }}
+                onClick={() => setTheme("light")}
                 className={`drawer-theme-btn ${theme === "light" ? "active" : ""}`}
                 title="Light Mode"
               >

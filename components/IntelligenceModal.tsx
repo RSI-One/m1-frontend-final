@@ -73,15 +73,6 @@ export default function IntelligenceModal({ open, onClose }: IntelligenceModalPr
           boxShadow: "var(--shadow-card-hover)",
         }}
       >
-        {/* Subtle blue ambient accent bar */}
-        <div
-          style={{
-            height: "3px",
-            background: "linear-gradient(90deg, transparent 0%, var(--accent-blue-strong) 50%, transparent 100%)",
-            width: "100%",
-          }}
-        />
-
         {/* Close Button */}
         <button
           type="button"
@@ -89,143 +80,124 @@ export default function IntelligenceModal({ open, onClose }: IntelligenceModalPr
           className="pp-close"
           style={{
             position: "absolute",
-            top: "16px",
-            right: "16px",
+            top: "18px",
+            right: "18px",
             zIndex: 10,
           }}
           aria-label="Close"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
 
-        <div className="p-6 sm:p-8">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-blue-strong/10 border border-accent-blue/35 text-accent-blue-strong font-mono text-[11px] sm:text-xs uppercase tracking-widest mb-4">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              className="animate-spin-slow"
+        <div className="p-7 sm:p-9">
+          <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-dim)] mb-3 pr-10">
+            SI (Intelligence) · Autonomous AI Engine
+          </div>
+
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-3 pr-10">
+            <h2
+              className="text-2xl sm:text-[32px] font-normal tracking-tight text-[var(--text)] leading-tight"
+              style={{ fontFamily: "var(--font-cinzel, var(--serif, serif))" }}
             >
-              <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
-            </svg>
-            SI (Intelligence) • Autonomous AI Engine
+              M1 Marketplace Version 2.0
+            </h2>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-blue-strong whitespace-nowrap">
+              Coming Soon
+            </span>
           </div>
 
-          {/* Main Title */}
-          <h2
-            className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)] mb-1"
-            style={{ fontFamily: "var(--font-cinzel, var(--serif, serif))" }}
-          >
-            M1 Marketplace Version 2.0
-          </h2>
-          <div className="text-sm sm:text-base font-mono font-bold tracking-[0.2em] uppercase text-accent-blue-strong mb-3">
-            Coming Soon
-          </div>
-
-          {/* Subtitle */}
-          <p className="text-[var(--text-dim)] text-sm sm:text-[14.5px] leading-relaxed mb-6 font-sans">
+          <p className="text-[var(--text-dim)] text-sm leading-relaxed mb-7 font-sans">
             We are engineering the next phase of the M1 platform: an autonomous operating intelligence designed to redefine high-value aircraft acquisition, predictive fleet telemetry, and automated transaction settlement.
           </p>
 
-          {/* Feature Highlights Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-            <div
-              className="p-3.5 rounded-xl border border-[var(--hairline)]"
-              style={{ background: "var(--panel)" }}
-            >
-              <div className="text-xs font-mono font-bold text-accent-blue-strong uppercase mb-1">
-                ✦ Autonomous Valuation
+          {/* Editorial Capability Index (hairline-separated, no boxed widgets or icons) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 border-t border-[var(--hairline)] mb-7">
+            <div className="py-4 sm:pr-5 border-b border-[var(--hairline)]">
+              <div className="flex items-baseline gap-2.5 mb-1.5">
+                <span className="text-[10px] font-mono text-[var(--text-dim)]">01</span>
+                <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--text)]">
+                  Autonomous Valuation
+                </span>
               </div>
-              <p className="text-[var(--text-dim)] text-xs leading-normal m-0">
+              <p className="text-[var(--text-dim)] text-xs leading-relaxed m-0">
                 Live algorithmic asset pricing, engine wear modeling, and market-clearing appraisals.
               </p>
             </div>
 
-            <div
-              className="p-3.5 rounded-xl border border-[var(--hairline)]"
-              style={{ background: "var(--panel)" }}
-            >
-              <div className="text-xs font-mono font-bold text-accent-blue-strong uppercase mb-1">
-                ✦ Predictive Telemetry
+            <div className="py-4 sm:pl-5 sm:border-l border-b border-[var(--hairline)]">
+              <div className="flex items-baseline gap-2.5 mb-1.5">
+                <span className="text-[10px] font-mono text-[var(--text-dim)]">02</span>
+                <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--text)]">
+                  Predictive Telemetry
+                </span>
               </div>
-              <p className="text-[var(--text-dim)] text-xs leading-normal m-0">
+              <p className="text-[var(--text-dim)] text-xs leading-relaxed m-0">
                 Logbook verification, engine cycle fatigue forecasting, and live operational intelligence.
               </p>
             </div>
 
-            <div
-              className="p-3.5 rounded-xl border border-[var(--hairline)]"
-              style={{ background: "var(--panel)" }}
-            >
-              <div className="text-xs font-mono font-bold text-accent-blue-strong uppercase mb-1">
-                ✦ Smart Deal Concierge
+            <div className="py-4 sm:pr-5 border-b sm:border-b-0 border-[var(--hairline)]">
+              <div className="flex items-baseline gap-2.5 mb-1.5">
+                <span className="text-[10px] font-mono text-[var(--text-dim)]">03</span>
+                <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--text)]">
+                  Smart Deal Concierge
+                </span>
               </div>
-              <p className="text-[var(--text-dim)] text-xs leading-normal m-0">
+              <p className="text-[var(--text-dim)] text-xs leading-relaxed m-0">
                 Autonomous buyer-seller matchmaking, term sheet synthesis, and bilateral negotiation agents.
               </p>
             </div>
 
-            <div
-              className="p-3.5 rounded-xl border border-[var(--hairline)]"
-              style={{ background: "var(--panel)" }}
-            >
-              <div className="text-xs font-mono font-bold text-accent-blue-strong uppercase mb-1">
-                ✦ Instant Settlement
+            <div className="py-4 sm:pl-5 sm:border-l border-[var(--hairline)]">
+              <div className="flex items-baseline gap-2.5 mb-1.5">
+                <span className="text-[10px] font-mono text-[var(--text-dim)]">04</span>
+                <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--text)]">
+                  Instant Settlement
+                </span>
               </div>
-              <p className="text-[var(--text-dim)] text-xs leading-normal m-0">
+              <p className="text-[var(--text-dim)] text-xs leading-relaxed m-0">
                 Smart escrow with multi-jurisdictional title clearance and automated verification audits.
               </p>
             </div>
           </div>
 
-          {/* Waitlist / Early Access Form */}
-          {subscribed ? (
-            <div
-              className="p-4 rounded-xl border border-accent-blue/40 text-center"
-              style={{ background: "rgba(var(--accent-blue-rgb), 0.08)" }}
-            >
-              <p className="text-accent-blue-strong font-bold text-sm m-0">
-                ✓ Priority Access Confirmed
-              </p>
-              <p className="text-[var(--text-dim)] text-xs mt-1 mb-0">
-                You will be among the first invited to experience M1 Marketplace Version 2.0.
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2">
-              <input
-                type="email"
-                required
-                placeholder="Enter your email for priority access…"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="flex-1 px-4 py-2.5 rounded-lg bg-[var(--panel-2)] border border-[var(--hairline)] text-[var(--text)] placeholder:text-[var(--text-dim)] text-xs sm:text-sm focus:outline-none focus:border-accent-blue transition-colors"
-              />
-              <button
-                type="submit"
-                disabled={submitting}
-                className="btn-sharp btn-accent"
-                style={{
-                  padding: "10px 20px",
-                  fontSize: "12px",
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.12em",
-                  whiteSpace: "nowrap",
-                  cursor: "pointer",
-                }}
-              >
-                {submitting ? "Joining…" : "Get Early Access"}
-              </button>
-            </form>
-          )}
+          <div className="border-t border-[var(--hairline)] pt-5">
+            {subscribed ? (
+              <div className="py-1.5 text-left">
+                <p className="text-[var(--text)] font-semibold text-sm m-0">
+                  Priority Access Confirmed
+                </p>
+                <p className="text-[var(--text-dim)] text-xs mt-1 mb-0">
+                  You will be among the first invited to experience M1 Marketplace Version 2.0.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  type="email"
+                  required
+                  placeholder="Enter your email for priority access…"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="flex-1 h-10 px-3.5 rounded-lg bg-[var(--panel-2)] border border-[var(--hairline)] text-[var(--text)] placeholder:text-[var(--text-dim)] text-sm focus:outline-none focus:border-[var(--text)] transition-colors"
+                />
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="h-10 px-5 rounded-lg text-xs font-semibold uppercase tracking-[0.1em] transition-opacity hover:opacity-90 disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                  style={{
+                    background: "var(--text)",
+                    color: "var(--bg)",
+                  }}
+                >
+                  {submitting ? "Joining…" : "Get Early Access"}
+                </button>
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </div>

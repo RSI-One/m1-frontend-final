@@ -5,11 +5,12 @@ import { Jet } from "../lib/types";
 import { jets } from "../lib/data";
 import AssetCard from "./AssetCard";
 import CarouselRow from "./CarouselRow";
-import { useSite, parsePriceToM } from "../lib/site-context";
+import { useSite } from "../lib/site-context";
+import { filterJetsByCriteria } from "../lib/listingFilters";
 import { getCarousels, toJet, trackListingView } from "../lib/api/listings";
 
 export default function VerifiedSection({ onOpenAsset }: { onOpenAsset: (jet: Jet) => void }) {
-  const { search, maxBudget, showAllListings } = useSite();
+  const { search, maxBudget, jetType, minPassengers, minRange, minYear, showAllListings } = useSite();
 
   const [verified, setVerified] = useState<Jet[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,16 +50,14 @@ export default function VerifiedSection({ onOpenAsset }: { onOpenAsset: (jet: Je
     onOpenAsset(jet);
   };
 
-  const q = search.trim().toLowerCase();
   const pool = verified;
-  const filtered = pool.filter((jet) => {
-    const matchesSearch =
-      !q ||
-      jet.name.toLowerCase().includes(q) ||
-      jet.cat.toLowerCase().includes(q) ||
-      jet.loc.toLowerCase().includes(q);
-    const matchesBudget = parsePriceToM(jet.price) <= maxBudget;
-    return matchesSearch && matchesBudget;
+  const filtered = filterJetsByCriteria(pool, {
+    search,
+    maxBudget,
+    jetType,
+    minPassengers,
+    minRange,
+    minYear,
   });
 
   if (!loading && filtered.length === 0 && !search.trim()) return null;
