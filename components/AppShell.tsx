@@ -27,6 +27,7 @@ interface AppShellProps {
     openAssetFromJet: (jet: Jet) => void;
     openAssetPageFromSf: (item: SfItem) => void;
     openAssetPageFromJet: (jet: Jet) => void;
+    openConversation: (conversationId: string) => void;
     openCompareModal: (items: SfItem[]) => void;
     openNewListing: () => void;
     refreshKey: number;
@@ -47,6 +48,7 @@ export default function AppShell({
   const [newListingOpen, setNewListingOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [messagingOpen, setMessagingOpen] = useState(false);
+  const [messagingConversationId, setMessagingConversationId] = useState<string | null>(null);
 
   const openNewListing = () => setNewListingOpen(true);
 
@@ -74,8 +76,9 @@ export default function AppShell({
     setAcquisitionHistoryOpen(true);
   };
 
-  const openMessaging = () => {
+  const openMessaging = (conversationId?: string) => {
     setAcquisitionHistoryOpen(false);
+    setMessagingConversationId(conversationId ?? null);
     setMessagingOpen(true);
   };
 
@@ -125,6 +128,7 @@ export default function AppShell({
         openAssetFromJet,
         openAssetPageFromSf,
         openAssetPageFromJet,
+        openConversation: openMessaging,
         openCompareModal,
         openNewListing,
         refreshKey,
@@ -141,7 +145,14 @@ export default function AppShell({
         onOpenAsset={openAssetFromJet}
       />
 
-      <AssetModal asset={selectedAsset} onClose={closeAssetModal} />
+      <AssetModal
+        asset={selectedAsset}
+        onClose={closeAssetModal}
+        onOpenConversation={(conversationId) => {
+          closeAssetModal();
+          openMessaging(conversationId);
+        }}
+      />
       <CompareModal items={compareItems} onClose={closeCompareModal} />
 
       <NewListingWizard
@@ -157,7 +168,14 @@ export default function AppShell({
 
       <Toast />
 
-      <MessagingPage open={messagingOpen} onClose={() => setMessagingOpen(false)} />
+      <MessagingPage
+        open={messagingOpen}
+        initialConversationId={messagingConversationId}
+        onClose={() => {
+          setMessagingOpen(false);
+          setMessagingConversationId(null);
+        }}
+      />
 
       <SupportModals modalType={supportModalType} onClose={() => setSupportModalType(null)} />
 

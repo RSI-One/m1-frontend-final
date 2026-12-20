@@ -46,7 +46,11 @@ function ExploreContent() {
 
     let cancelled = false;
     setMatchLoading(true);
-    getAllListings({ search: modelParam, limit: 30 })
+    getAllListings({
+      search: modelParam,
+      min_year: minYear > 2010 ? minYear : undefined,
+      limit: 30,
+    })
       .then((res) => {
         if (cancelled) return;
         setMatchedListings(res.results.map(toJet));
@@ -61,7 +65,7 @@ function ExploreContent() {
     return () => {
       cancelled = true;
     };
-  }, [modelParam]);
+  }, [modelParam, minYear]);
 
   const filteredMatches = filterJetsByCriteria(matchedListings, {
     maxBudget,

@@ -14,6 +14,7 @@ import {
 import { SfItem } from "../lib/types";
 import {
   updateEAcquisitionSession,
+  getEAcquisitionDistance,
   getEAcquisitionAssets,
   submitLead,
   EAcquisitionMatch,
@@ -98,6 +99,9 @@ export default function Wizard({
   const [usage, setUsage] = useState(200);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [distanceNm, setDistanceNm] = useState<number | null>(null);
+  const [distanceLoading, setDistanceLoading] = useState(false);
+  const [distanceError, setDistanceError] = useState<string | null>(null);
 
   const [pax, setPax] = useState(6);
   const [year, setYear] = useState(15);
@@ -123,6 +127,46 @@ export default function Wizard({
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const origin = from.trim();
+    const destination = to.trim();
+    if (!origin || !destination) {
+      setDistanceNm(null);
+      setDistanceLoading(false);
+      setDistanceError(null);
+      return;
+    }
+
+    let cancelled = false;
+    setDistanceNm(null);
+    setDistanceError(null);
+    setDistanceLoading(true);
+
+    const timeout = setTimeout(() => {
+      void getEAcquisitionDistance(origin, destination)
+        .then((result) => {
+          if (!cancelled) setDistanceNm(result.distance_nm);
+        })
+        .catch((error: unknown) => {
+          if (cancelled) return;
+          setDistanceNm(null);
+          setDistanceError(
+            error instanceof Error
+              ? error.message
+              : "Could not calculate the distance for those cities.",
+          );
+        })
+        .finally(() => {
+          if (!cancelled) setDistanceLoading(false);
+        });
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
+  }, [from, to]);
 
   const stopAutoAdvance = () => {
     if (timerRef.current) {
@@ -169,7 +213,7 @@ export default function Wizard({
           budget_max: budget < 100 ? budget * 1_000_000 : null,
           passengers: pax,
           max_age_years: year < 50 ? year : null,
-          range_min_nm: from && to ? 3414 : null,
+          range_min_nm: distanceNm !== null ? Math.round(distanceNm) : null,
           usage_hours_per_year: usage,
           limit: 200,
         });
@@ -191,10 +235,11 @@ export default function Wizard({
             plane_type: planeEnum,
             budget: budget * 1_000_000,
             usage_hours_per_year: usage,
-            range_from: from || null,
-            range_to: to || null,
+            range_from: from.trim(),
+            range_to: to.trim(),
+            ...(distanceNm !== null ? { range_nm: distanceNm } : {}),
             passengers: pax,
-            model_year_min: year,
+            model_year_min: new Date().getFullYear() - year,
             urgency_weeks: urgency * 4,
           },
         });
@@ -211,7 +256,7 @@ export default function Wizard({
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [selectedPlane, budget, usage, from, to, pax, year, urgency]);
+  }, [selectedPlane, budget, usage, from, to, distanceNm, pax, year, urgency]);
 
   const goPrev = () => {
     if (wstep > 0) {
@@ -263,8 +308,16 @@ export default function Wizard({
     };
   };
 
-  const rangeHint =
-    from && to ? "≈ 3,414 NM" : "Select cities";
+  const hasRoute = Boolean(from.trim() && to.trim());
+  const rangeHint = !hasRoute
+    ? "Select cities"
+    : distanceLoading
+      ? "Calculating..."
+      : distanceNm !== null
+        ? `≈ ${Math.round(distanceNm).toLocaleString()} NM`
+        : distanceError
+          ? "Distance unavailable"
+          : "Select valid cities";
 
   const liveMatches = matches?.map(mapMatchToSfItem) ?? null;
   const usingLiveCatalog = liveMatches !== null;
@@ -321,13 +374,16 @@ export default function Wizard({
         full_name: contactName,
         email: contactEmail,
         phone_number: contactPhone,
-        plane_type: planeCategoryToEnum[selectedPlane] ?? "light_jet",
+        plane_type:
+          selectedPlane === "All Fleet"
+            ? null
+            : planeCategoryToEnum[selectedPlane] ?? "light_jet",
         budget_max: budget * 1_000_000,
         range_from_city: from || "N/A",
         range_to_city: to || "N/A",
         usage_hours_per_year: usage,
         passengers_count: pax,
-        model_year_min: year,
+        model_year_min: new Date().getFullYear() - year,
         acquisition_urgency: monthsToUrgencyEnum(urgency),
       });
       setLeadSubmitted(true);
@@ -532,7 +588,11 @@ export default function Wizard({
                       list="cityOptions"
                       autoComplete="off"
                       value={from}
-                      onChange={(event) => setFrom(event.target.value)}
+                      onChange={(event) => {
+                        setFrom(event.target.value);
+                        setDistanceNm(null);
+                        setDistanceError(null);
+                      }}
                     />
 
                     <span className="wiz-range-arrow">→</span>
@@ -543,11 +603,24 @@ export default function Wizard({
                       list="cityOptions"
                       autoComplete="off"
                       value={to}
-                      onChange={(event) => setTo(event.target.value)}
+                      onChange={(event) => {
+                        setTo(event.target.value);
+                        setDistanceNm(null);
+                        setDistanceError(null);
+                      }}
                     />
 
                     <span className="wiz-range-hint">{rangeHint}</span>
                   </div>
+                  {distanceError && (
+                    <p
+                      className="mt-1 text-xs"
+                      role="status"
+                      style={{ color: "var(--text-muted, #9ca3af)" }}
+                    >
+                      {distanceError}
+                    </p>
+                  )}
 
                   <datalist id="cityOptions">
                     {cityOptions.map((city) => (

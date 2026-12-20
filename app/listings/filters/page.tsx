@@ -23,7 +23,7 @@ export default function DialFiltersPage() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    getCarousels()
+    getCarousels({ min_year: minYear > 2010 ? minYear : undefined })
       .then((data) => {
         if (cancelled) return;
         const poolRaw = [
@@ -41,7 +41,7 @@ export default function DialFiltersPage() {
           }
         }
         const resolved = Array.from(deduped.values());
-        setListings(resolved.length > 0 ? resolved : jets);
+        setListings(resolved.length > 0 ? resolved : minYear > 2010 ? [] : jets);
       })
       .catch(() => {
         if (!cancelled) setListings(jets);
@@ -53,7 +53,7 @@ export default function DialFiltersPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [minYear]);
 
   const filtered = useMemo(() => {
     return listings.filter((item) => {

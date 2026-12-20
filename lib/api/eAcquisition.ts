@@ -90,7 +90,7 @@ export interface LeadCreate {
   phone_number: string;
   location?: string | null;
   business_email?: string | null;
-  plane_type: PlaneTypeEnum;
+  plane_type: PlaneTypeEnum | null;
   budget_min?: number | null;
   budget_max: number;
   range_from_city: string;
@@ -107,7 +107,7 @@ export interface LeadResponse {
   full_name: string;
   email: string;
   phone_number: string;
-  plane_type: PlaneTypeEnum;
+  plane_type: PlaneTypeEnum | null;
   budget_max: number;
   passengers_count: number;
   acquisition_urgency: UrgencyEnum;
@@ -116,6 +116,24 @@ export interface LeadResponse {
   created_at: string;
 }
 
+export interface EAcquisitionDistance {
+  origin: string;
+  destination: string;
+  distance_nm: number;
+  distance_km: number;
+}
+
+
+export function getEAcquisitionDistance(
+  origin: string,
+  destination: string,
+): Promise<EAcquisitionDistance> {
+  return apiGet<EAcquisitionDistance>(
+    "/e-acquisition/distance",
+    { origin, destination },
+    { auth: true },
+  );
+}
 
 export function updateEAcquisitionSession(payload: LeadSessionUpdate) {
   return apiPatch<LeadSessionResponse>("/e-acquisition/session", payload);

@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from "./client";
+import { apiDelete, apiGet, apiPost } from "./client";
 import { Jet, SfItem } from "../types";
 
 export interface ApiListingItem {
@@ -19,6 +19,7 @@ export interface ApiListingItem {
   seller_name?: string | null;
   short_description?: string | null;
   description?: string | null;
+  model_year?: number | null;
   year_of_manufacture?: number | null;
   location_country?: string | null;
   listing_status?: string | null;
@@ -34,8 +35,12 @@ export interface ListingCarousels {
 }
 
 /** GET /listings/carousels */
-export async function getCarousels(): Promise<ListingCarousels> {
-  const raw = await apiGet<Record<string, unknown>>("/listings/carousels", undefined, { auth: false });
+export async function getCarousels(params: { min_year?: number } = {}): Promise<ListingCarousels> {
+  const raw = await apiGet<Record<string, unknown>>(
+    "/listings/carousels",
+    params as Record<string, string | number>,
+    { auth: false },
+  );
 
   const payload =
     raw && typeof raw === "object" && "data" in raw && raw.data && typeof raw.data === "object"
@@ -64,6 +69,7 @@ export interface GetAllListingsParams {
   budget_max?: number;
   passengers_min?: number;
   range_min_nm?: number;
+  min_year?: number;
   search?: string;
   limit?: number;
   offset?: number;
@@ -73,6 +79,22 @@ export interface ListingsResponse {
   results: ApiListingItem[];
   total?: number;
   count?: number;
+}
+
+export async function getSavedListings(): Promise<Jet[]> {
+  const response = await apiGet<{ results: ApiListingItem[] }>("/listings/saved/me");
+  if (!response || !Array.isArray(response.results)) {
+    throw new Error("The saved listings response was invalid.");
+  }
+  return response.results.map(toJet);
+}
+
+export function saveListing(listingId: string): Promise<void> {
+  return apiPost<void>(`/listings/${encodeURIComponent(listingId)}/save`);
+}
+
+export function unsaveListing(listingId: string): Promise<void> {
+  return apiDelete<void>(`/listings/${encodeURIComponent(listingId)}/save`);
 }
 
 /** GET /listings main All Listings page (ranked Featured, Verified, Non-verified). */
@@ -214,7 +236,7 @@ export function toJet(item: ApiListingItem): Jet {
     description: item.short_description || item.description || undefined,
     featured: Boolean(item.featured_status ?? item.is_featured),
     verified: Boolean(item.is_verified || item.verification_status === "verified" || item.verification_status === "approved"),
-    year: item.year_of_manufacture ?? undefined,
+    year: item.model_year ?? item.year_of_manufacture ?? undefined,
     passengerCapacity:
       typeof item.passenger_capacity === "number" ? item.passenger_capacity : null,
     rangeNm: typeof item.range_nm === "number" ? item.range_nm : null,

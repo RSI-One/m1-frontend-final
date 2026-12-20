@@ -2,6 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api";
+import { getSavedListings, saveListing, unsaveListing } from "./api/listings";
+import { Jet } from "./types";
 
 // ---- Minimal backend types (trimmed to the fields the UI actually uses) ----
 
@@ -26,6 +28,8 @@ export interface UserProfileRead {
   profile_picture_url: string | null;
   bio: string | null;
   phone_number: string | null;
+  role?: string;
+  status?: string;
 }
 
 export type Theme = "dark" | "light";
@@ -71,6 +75,13 @@ interface SiteContextValue {
   setUser: (u: UserRead | null) => void;
   setProfile: (p: UserProfileRead | null) => void;
   logoutLocally: () => void;
+  savedListings: Jet[];
+  savedListingIds: ReadonlySet<string>;
+  savedListingsLoading: boolean;
+  savedListingsError: string | null;
+  pendingSavedListingIds: ReadonlySet<string>;
+  refreshSavedListings: () => Promise<void>;
+  toggleSavedListing: (listing: Jet) => Promise<void>;
 }
 
 const SiteContext = createContext<SiteContextValue | null>(null);
@@ -97,6 +108,15 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfileRead | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [savedListings, setSavedListings] = useState<Jet[]>([]);
+  const [savedListingsLoading, setSavedListingsLoading] = useState(true);
+  const [savedListingsError, setSavedListingsError] = useState<string | null>(null);
+  const [pendingSavedListingIds, setPendingSavedListingIds] = useState<Set<string>>(new Set());
+  const savedListingRequestId = useRef(0);
+  const savedListingIds = useMemo(
+    () => new Set(savedListings.map((listing) => listing.id).filter((id): id is string => Boolean(id))),
+    [savedListings],
+  );
 
   // Theme synchronization with localStorage and documentElement
   useEffect(() => {
@@ -190,6 +210,81 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const refreshSavedListings = useCallback(async () => {
+    const requestId = ++savedListingRequestId.current;
+    if (!user) {
+      setSavedListings([]);
+      setSavedListingsError(null);
+      setSavedListingsLoading(false);
+      return;
+    }
+
+    setSavedListingsLoading(true);
+    setSavedListingsError(null);
+    try {
+      const listings = await getSavedListings();
+      if (savedListingRequestId.current === requestId) {
+        setSavedListings(listings);
+      }
+    } catch (error) {
+      if (savedListingRequestId.current === requestId) {
+        const message = error instanceof Error ? error.message : "Couldn't load saved listings.";
+        setSavedListingsError(message);
+        showToast(message);
+      }
+    } finally {
+      if (savedListingRequestId.current === requestId) {
+        setSavedListingsLoading(false);
+      }
+    }
+  }, [user, showToast]);
+
+  const toggleSavedListing = useCallback(async (listing: Jet) => {
+    const listingId = listing.id;
+    if (!user) {
+      showToast("Sign in to save aircraft listings.");
+      return;
+    }
+    if (!listingId) {
+      showToast("This aircraft isn't an available listing.");
+      return;
+    }
+    if (savedListingsLoading || pendingSavedListingIds.has(listingId)) return;
+
+    const wasSaved = savedListingIds.has(listingId);
+    setPendingSavedListingIds((current) => new Set(current).add(listingId));
+    setSavedListings((current) =>
+      wasSaved
+        ? current.filter((saved) => saved.id !== listingId)
+        : [listing, ...current.filter((saved) => saved.id !== listingId)],
+    );
+
+    try {
+      if (wasSaved) {
+        await unsaveListing(listingId);
+        showToast(`Removed ${listing.name} from saved.`);
+      } else {
+        await saveListing(listingId);
+        showToast(`Saved ${listing.name} to your fleet.`);
+      }
+    } catch (error) {
+      setSavedListings((current) =>
+        wasSaved
+          ? current.some((saved) => saved.id === listingId)
+            ? current
+            : [listing, ...current]
+          : current.filter((saved) => saved.id !== listingId),
+      );
+      showToast(error instanceof Error ? error.message : "Couldn't update saved listings.");
+    } finally {
+      setPendingSavedListingIds((current) => {
+        const next = new Set(current);
+        next.delete(listingId);
+        return next;
+      });
+    }
+  }, [user, savedListingsLoading, pendingSavedListingIds, savedListingIds, showToast]);
+
   // GET /unread/count
   const refreshUnreadCount = useCallback(async () => {
     try {
@@ -207,6 +302,11 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setProfile(null);
     setUnreadCount(0);
+    savedListingRequestId.current += 1;
+    setSavedListings([]);
+    setSavedListingsLoading(false);
+    setSavedListingsError(null);
+    setPendingSavedListingIds(new Set());
     if (typeof window !== "undefined") {
       localStorage.removeItem("user_id");
     }
@@ -216,6 +316,10 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
     refreshUser();
     refreshUnreadCount();
   }, [refreshUser, refreshUnreadCount]);
+
+  useEffect(() => {
+    if (!isAuthLoading) void refreshSavedListings();
+  }, [isAuthLoading, refreshSavedListings]);
 
   const value = useMemo(
     () => ({
@@ -262,6 +366,13 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       setUser,
       setProfile,
       logoutLocally,
+      savedListings,
+      savedListingIds,
+      savedListingsLoading,
+      savedListingsError,
+      pendingSavedListingIds,
+      refreshSavedListings,
+      toggleSavedListing,
     }),
     [
       theme,
@@ -292,6 +403,13 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       refreshUser,
       refreshUnreadCount,
       logoutLocally,
+      savedListings,
+      savedListingIds,
+      savedListingsLoading,
+      savedListingsError,
+      pendingSavedListingIds,
+      refreshSavedListings,
+      toggleSavedListing,
     ]
   );
 

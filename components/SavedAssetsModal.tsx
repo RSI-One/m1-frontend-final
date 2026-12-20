@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
 import { Jet } from "../lib/types";
-import { jets } from "../lib/data";
+import { useSite } from "../lib/site-context";
 
 interface SavedAssetsModalProps {
   open: boolean;
@@ -18,30 +17,18 @@ export default function SavedAssetsModal({
   onSelectAsset,
 }: SavedAssetsModalProps) {
   const [mounted, setMounted] = useState(false);
-  const [savedJets, setSavedJets] = useState<Jet[]>([]);
+  const {
+    savedListings,
+    savedListingsLoading,
+    savedListingsError,
+    pendingSavedListingIds,
+    refreshSavedListings,
+    toggleSavedListing,
+  } = useSite();
 
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  // Load saved assets from localStorage or fallback to initial favorites
-  useEffect(() => {
-    if (!open) return;
-    try {
-      const stored = localStorage.getItem("m1_saved_assets");
-      if (stored) {
-        const parsedIds = JSON.parse(stored) as string[];
-        const matched = jets.filter((j) => parsedIds.includes(j.id || j.name));
-        setSavedJets(matched.length > 0 ? matched : [jets[0], jets[1]]);
-      } else {
-        // Initial curated saved favorites
-        setSavedJets([jets[0], jets[1]]);
-        localStorage.setItem("m1_saved_assets", JSON.stringify([jets[0].id || jets[0].name, jets[1].id || jets[1].name]));
-      }
-    } catch {
-      setSavedJets([jets[0], jets[1]]);
-    }
-  }, [open]);
 
   // Close on Escape
   useEffect(() => {
@@ -53,14 +40,8 @@ export default function SavedAssetsModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  const removeSaved = (idOrName: string) => {
-    const updated = savedJets.filter((j) => (j.id || j.name) !== idOrName);
-    setSavedJets(updated);
-    try {
-      localStorage.setItem("m1_saved_assets", JSON.stringify(updated.map((j) => j.id || j.name)));
-    } catch {
-      // ignore
-    }
+  const removeSaved = (jet: Jet) => {
+    void toggleSavedListing(jet);
   };
 
   if (!mounted || !open) return null;
@@ -86,7 +67,7 @@ export default function SavedAssetsModal({
                 Saved Assets Portfolio
               </h3>
               <p className="text-xs text-[var(--text-dim)]">
-                {savedJets.length} private {savedJets.length === 1 ? "aircraft" : "aircraft"} in your bookmarked fleet
+                {savedListings.length} {savedListings.length === 1 ? "aircraft" : "aircraft"} in your bookmarked fleet
               </p>
             </div>
           </div>
@@ -102,16 +83,31 @@ export default function SavedAssetsModal({
 
         {/* Assets List */}
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
-          {savedJets.length === 0 ? (
+          {savedListingsLoading ? (
+            <div className="py-16 text-center text-sm text-[var(--text-dim)]" role="status">
+              Loading saved aircraft...
+            </div>
+          ) : savedListingsError ? (
+            <div className="py-16 text-center text-sm text-red-500" role="alert">
+              <p>{savedListingsError}</p>
+              <button
+                type="button"
+                className="theme-modal-button mt-4 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider rounded-lg"
+                onClick={() => void refreshSavedListings()}
+              >
+                Try again
+              </button>
+            </div>
+          ) : savedListings.length === 0 ? (
             <div className="py-16 text-center text-[var(--text-dim)] space-y-3">
               <div className="text-3xl text-[var(--silver-dim)]">♡</div>
               <div className="text-sm font-medium text-[var(--text)]">Your Saved Portfolio is Empty</div>
               <p className="text-xs text-[var(--text-dim)] max-w-sm mx-auto">
-                Heart any aircraft or yacht from the marketplace to track its valuation, updates, and availability.
+                Save an aircraft listing to keep it in your account.
               </p>
             </div>
           ) : (
-            savedJets.map((jet) => (
+            savedListings.map((jet) => (
               <div
                 key={jet.id || jet.name}
                 className="theme-modal-card group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl transition-all duration-200"
@@ -150,11 +146,12 @@ export default function SavedAssetsModal({
                   </button>
                   <button
                     type="button"
-                    onClick={() => removeSaved(jet.id || jet.name)}
+                    disabled={savedListingsLoading || pendingSavedListingIds.has(jet.id || "")}
+                    onClick={() => removeSaved(jet)}
                     className="px-2.5 py-1.5 text-xs text-[var(--text-dim)] hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-all cursor-pointer"
                     title="Remove from saved"
                   >
-                    Remove
+                    {jet.id && pendingSavedListingIds.has(jet.id) ? "Removing..." : "Remove"}
                   </button>
                 </div>
               </div>
@@ -164,7 +161,7 @@ export default function SavedAssetsModal({
 
         {/* Footer */}
         <div className="theme-modal-footer px-6 py-4 border-t flex items-center justify-between text-xs text-[var(--text-dim)]">
-          <span>Private Client Portfolio Sync</span>
+          <span>Saved listings synced to your account</span>
           <button
             type="button"
             onClick={onClose}
