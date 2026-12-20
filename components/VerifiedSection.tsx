@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { Jet } from "../lib/types";
 import { jets } from "../lib/data";
 import AssetCard from "./AssetCard";
@@ -16,33 +16,38 @@ export default function VerifiedSection({ onOpenAsset }: { onOpenAsset: (jet: Je
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isDemoData, setIsDemoData] = useState(false);
+  const requestId = useRef(0);
 
   const loadVerified = useCallback(() => {
+    const currentRequestId = ++requestId.current;
     setLoading(true);
     setError(null);
-    getCarousels()
+    getCarousels({ min_year: minYear > 2010 ? minYear : undefined })
       .then((data) => {
-        // Include all verified listings from backend (or fallback to catalog if empty)
-        const allVerified = data.new
-          ? data.new.filter((item: any) => item.is_verified).map(toJet)
-          : (data.verified || []).map(toJet);
-        setVerified(allVerified.length > 0 ? allVerified : jets);
+        if (currentRequestId !== requestId.current) return;
+        const allVerified = (data.verified || []).map(toJet);
+        setVerified(allVerified.length > 0 ? allVerified : minYear > 2010 ? [] : jets);
         setIsDemoData(false);
         setError(null);
       })
       .catch((err) => {
+        if (currentRequestId !== requestId.current) return;
         console.error(err);
         setVerified(jets);
         setIsDemoData(true);
         setError(null);
       })
       .finally(() => {
+        if (currentRequestId !== requestId.current) return;
         setLoading(false);
       });
-  }, []);
+  }, [minYear]);
 
   useEffect(() => {
     loadVerified();
+    return () => {
+      requestId.current += 1;
+    };
   }, [loadVerified]);
 
   const handleOpen = (jet: Jet) => {

@@ -65,9 +65,11 @@ function mapMessage(m: MessageRead, myUserId: string | null): MpMessage {
 export default function MessagingPage({
   open,
   onClose,
+  initialConversationId,
 }: {
   open: boolean;
   onClose: () => void;
+  initialConversationId?: string | null;
 }) {
   const [conversations, setConversations] = useState<MpConversation[]>(initialConversations);
   const [usingLiveData, setUsingLiveData] = useState(false);
@@ -100,6 +102,10 @@ export default function MessagingPage({
         // indication anything was wrong and no way to tell it apart from
         // a real conversation list.
         setConversations(rows.length ? rows.map((c) => mapConversation(c, myUserId)) : []);
+        if (initialConversationId && rows.some((c) => c.id === initialConversationId)) {
+          setTab("focused");
+          setActiveId(initialConversationId);
+        }
         setUsingLiveData(true);
         setIsGuest(false);
       } catch (err) {
@@ -119,7 +125,7 @@ export default function MessagingPage({
     return () => {
       cancelled = true;
     };
-  }, [open]);
+  }, [open, initialConversationId]);
 
   useEffect(() => {
     if (!open) return;

@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useSite, BUDGET_MIN, BUDGET_MAX } from "../lib/site-context";
 import { useTypewriterPlaceholder } from "../lib/useTypewriterPlaceholder";
 import { api } from "../lib/api";
+import { getAssetDetailsHref } from "../lib/asset-navigation";
+import SavedAssetsModal from "./SavedAssetsModal";
 
 type PanelKey = "menu" | "profile" | "filter" | null;
 
@@ -26,6 +29,7 @@ export default function Header({
   onToggleChat: () => void;
   onOpenSellerMode: () => void;
 }) {
+  const router = useRouter();
   const {
     search,
     setSearch,
@@ -51,6 +55,7 @@ export default function Header({
 
   const [scrolled, setScrolled] = useState(false);
   const [openPanel, setOpenPanel] = useState<PanelKey>(null);
+  const [savedAssetsOpen, setSavedAssetsOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -145,12 +150,7 @@ export default function Header({
       }
 
       case "Saved Assets": {
-        try {
-          const saved = await api.get<unknown[]>("/listings/saved/me");
-          showToast(`You have ${saved.length} saved asset${saved.length === 1 ? "" : "s"}.`);
-        } catch (err) {
-          showToast(err instanceof Error ? err.message : "Couldn't load saved assets.");
-        }
+        setSavedAssetsOpen(true);
         return;
       }
 
@@ -220,6 +220,7 @@ export default function Header({
   const avatarUrl = profile?.profile_picture_url || DEFAULT_AVATAR;
 
   return (
+    <>
     <header className={`navbar ${scrolled ? "scrolled" : ""}`} ref={headerRef}>
       <div className="nav-brand">
         <img src="/images/logo.png" alt="M1" className="brand-mark-img" />
@@ -429,5 +430,11 @@ export default function Header({
         <span>All Listings</span>
       </button>
     </header>
+    <SavedAssetsModal
+      open={savedAssetsOpen}
+      onClose={() => setSavedAssetsOpen(false)}
+      onSelectAsset={(jet) => router.push(getAssetDetailsHref("jet", jet))}
+    />
+    </>
   );
 }

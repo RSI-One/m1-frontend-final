@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   getAssetOverview,
@@ -13,6 +13,14 @@ import {
 } from "../lib/data";
 import { Jet, SfItem } from "../lib/types";
 import { useSite } from "../lib/site-context";
+import { ApiError } from "../lib/api/client";
+import {
+  reportListing,
+  requestAircraftSourcing,
+  requestListingMeeting,
+  startListingAcquisition,
+  startListingConversation,
+} from "../lib/api/listingActions";
 
 type Asset = Jet | SfItem;
 
@@ -23,12 +31,25 @@ interface AssetModalProps {
   assetMode?: "asset" | "listing";
   switchableListings?: Jet[];
   onSwitchAsset?: (nextAsset: Asset) => void;
+  onOpenConversation?: (conversationId: string) => void;
 }
 
 type TabKey = "details" | "documents";
 
 function isSfItem(asset: Asset): asset is SfItem {
   return "year" in asset;
+}
+
+function isListingJet(asset: Asset | null): asset is Jet {
+  return Boolean(
+    asset &&
+      asset.id &&
+      !("isCatalogAsset" in asset && asset.isCatalogAsset) &&
+      "price" in asset &&
+      typeof asset.price === "string" &&
+      "loc" in asset &&
+      typeof asset.loc === "string",
+  );
 }
 
 function getMakeAndModel(fullName: string): { make: string; model: string } {
@@ -109,17 +130,37 @@ export default function AssetModal({
   assetMode,
   switchableListings,
   onSwitchAsset,
+  onOpenConversation,
 }: AssetModalProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabKey>("details");
   const [activeImage, setActiveImage] = useState(0);
-  const [isSaved, setIsSaved] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<number, boolean>>({
     0: true,
     1: true,
     2: true,
   });
-  const { showToast } = useSite();
+  const [pendingAction, setPendingAction] = useState<string | null>(null);
+  const [meetingDialogOpen, setMeetingDialogOpen] = useState(false);
+  const [meetingPreferredTime, setMeetingPreferredTime] = useState("");
+  const [meetingMessage, setMeetingMessage] = useState("");
+  const [reportDialogOpen, setReportDialogOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("");
+  const [dialogError, setDialogError] = useState<string | null>(null);
+  const {
+    showToast,
+    user,
+    savedListingIds,
+    savedListingsLoading,
+    pendingSavedListingIds,
+    toggleSavedListing,
+  } = useSite();
+  const listingToSave =
+    assetMode !== "asset" && isListingJet(asset) ? asset : null;
+  const isSaved = listingToSave?.id ? savedListingIds.has(listingToSave.id) : false;
+  const isSaving = listingToSave?.id
+    ? pendingSavedListingIds.has(listingToSave.id)
+    : false;
 
   const galleryAssets = useMemo(() => {
     if (!asset) return [];
@@ -184,7 +225,12 @@ export default function AssetModal({
   useEffect(() => {
     setActiveTab("details");
     setActiveImage(0);
-    setIsSaved(false);
+    setMeetingDialogOpen(false);
+    setReportDialogOpen(false);
+    setMeetingPreferredTime("");
+    setMeetingMessage("");
+    setReportReason("");
+    setDialogError(null);
   }, [asset]);
 
   const isPage = presentation === "page";
@@ -267,8 +313,105 @@ export default function AssetModal({
 
   const activeSwitchIdx = matchedSwitchIdx >= 0 ? matchedSwitchIdx : 0;
   const totalSwitchable = switchableListings?.length ?? 0;
+  const actionListingId =
+    assetMode === "listing" ? asset.id : listingToSave?.id;
   const isAtFirst = activeSwitchIdx <= 0;
   const isAtLast = activeSwitchIdx >= totalSwitchable - 1;
+
+  const handleActionError = (error: unknown, setInlineError?: (message: string) => void) => {
+    if (error instanceof ApiError && error.status === 401) {
+      const message = "Please sign in to continue.";
+      showToast(message);
+      setInlineError?.(message);
+      router.push("/auth");
+      return;
+    }
+
+    const message =
+      error instanceof ApiError || error instanceof Error
+        ? error.message
+        : "Something went wrong. Please try again.";
+    setInlineError?.(message);
+    showToast(message);
+  };
+
+  const runAction = async <T,>(
+    action: string,
+    request: () => Promise<T>,
+    onSuccess: (result: T) => void,
+    setInlineError?: (message: string) => void,
+  ) => {
+    if (pendingAction) return;
+    if (!user) {
+      const message = "Please sign in to continue.";
+      showToast(message);
+      setInlineError?.(message);
+      router.push("/auth");
+      return;
+    }
+
+    setPendingAction(action);
+    setInlineError?.("");
+    try {
+      const result = await request();
+      onSuccess(result);
+    } catch (error) {
+      handleActionError(error, setInlineError);
+    } finally {
+      setPendingAction(null);
+    }
+  };
+
+  const handleMeetingSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!actionListingId) {
+      showToast("This aircraft does not have an active listing.");
+      return;
+    }
+    const preferredTime = new Date(meetingPreferredTime);
+    if (!meetingPreferredTime || Number.isNaN(preferredTime.getTime())) {
+      setDialogError("Choose a valid preferred meeting time.");
+      return;
+    }
+
+    void runAction(
+      "meeting",
+      () =>
+        requestListingMeeting(actionListingId, {
+          preferred_time: preferredTime.toISOString(),
+          ...(meetingMessage.trim() ? { message: meetingMessage.trim() } : {}),
+        }),
+      () => {
+        setMeetingDialogOpen(false);
+        setMeetingPreferredTime("");
+        setMeetingMessage("");
+        showToast(`Meeting request sent for ${model}.`);
+      },
+      setDialogError,
+    );
+  };
+
+  const handleReportSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!actionListingId) {
+      showToast("This aircraft does not have an active listing.");
+      return;
+    }
+    if (reportReason.trim().length < 3) {
+      setDialogError("Enter a reason with at least 3 characters.");
+      return;
+    }
+    void runAction(
+      "report",
+      () => reportListing(actionListingId, reportReason.trim()),
+      () => {
+        setReportDialogOpen(false);
+        setReportReason("");
+        showToast("Report submitted for review.");
+      },
+      setDialogError,
+    );
+  };
 
   const handleStepListing = (delta: number) => {
     if (!switchableListings || !onSwitchAsset || totalSwitchable <= 1) return;
@@ -642,17 +785,17 @@ export default function AssetModal({
 
             {/* Bottom Action Buttons */}
             <div className="asset-modal-actions">
-              <button
-                type="button"
-                className={`save-button ${isSaved ? "saved" : ""}`}
-                onClick={() => {
-                  const nextSaved = !isSaved;
-                  setIsSaved(nextSaved);
-                  showToast(nextSaved ? `Saved ${model} to your fleet.` : `Removed ${model} from saved.`);
-                }}
-              >
-                <span>{isSaved ? "♥" : "♡"}</span> {isSaved ? "Saved" : "Save"}
-              </button>
+              {listingToSave && (
+                <button
+                  type="button"
+                  className={`save-button ${isSaved ? "saved" : ""}`}
+                  disabled={savedListingsLoading || isSaving}
+                  onClick={() => void toggleSavedListing(listingToSave)}
+                >
+                  <span>{isSaved ? "♥" : "♡"}</span>{" "}
+                  {savedListingsLoading ? "Checking..." : isSaving ? "Updating..." : isSaved ? "Saved" : "Save"}
+                </button>
+              )}
 
               {isAssetWindow ? (
                 <>
@@ -668,67 +811,182 @@ export default function AssetModal({
                   <button
                     type="button"
                     className="start-acquisition-button"
-                    onClick={() => {
-                      showToast(`Sourcing inquiry opened for ${model}.`);
-                      onClose();
-                    }}
+                    disabled={pendingAction !== null}
+                    onClick={() =>
+                      void runAction(
+                        "sourcing",
+                        () => requestAircraftSourcing(asset.name),
+                        () => showToast(`Sourcing request sent for ${model}.`),
+                      )
+                    }
                   >
-                    Request Sourcing →
+                    {pendingAction === "sourcing" ? "Sending..." : "Request Sourcing →"}
                   </button>
                 </>
               ) : (
                 <>
                   <button
                     type="button"
+                    disabled={pendingAction !== null || !actionListingId}
                     onClick={() => {
-                      showToast(`Opening private communication channel for ${model}…`);
-                      onClose();
+                      if (!actionListingId) return;
+                      void runAction(
+                        "chat",
+                        () => startListingConversation(actionListingId),
+                        (conversation) => {
+                          showToast(`Conversation opened for ${model}.`);
+                          onOpenConversation?.(conversation.id);
+                        },
+                      );
                     }}
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                     </svg>
-                    Chat
+                    {pendingAction === "chat" ? "Opening..." : "Chat"}
                   </button>
 
                   <button
                     type="button"
+                    disabled={pendingAction !== null || !actionListingId}
                     onClick={() => {
-                      showToast(`Meeting requested for ${model}. Our advisory desk will schedule the conference.`);
+                      setDialogError(null);
+                      setMeetingDialogOpen(true);
                     }}
                   >
-                    Organize Meeting
+                    {pendingAction === "meeting" ? "Sending..." : "Organize Meeting"}
                   </button>
 
                   <button
                     type="button"
                     className="start-acquisition-button"
+                    disabled={pendingAction !== null || !actionListingId}
                     onClick={() => {
-                      showToast(`Acquisition process initiated for ${model}.`);
-                      onClose();
+                      if (!actionListingId) return;
+                      void runAction(
+                        "acquisition",
+                        () => startListingAcquisition(actionListingId),
+                        () => showToast(`Acquisition started for ${model}.`),
+                      );
                     }}
                   >
-                    Start Acquisition →
+                    {pendingAction === "acquisition" ? "Starting..." : "Start Acquisition →"}
                   </button>
 
                   <button
                     type="button"
                     className="report-button"
                     onClick={() => {
-                      showToast("Listing flagged for compliance review.");
+                      setDialogError(null);
+                      setReportDialogOpen(true);
                     }}
+                    disabled={pendingAction !== null || !actionListingId}
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
                       <line x1="4" y1="22" x2="4" y2="15" />
                     </svg>
-                    Report
+                    {pendingAction === "report" ? "Submitting..." : "Report"}
                   </button>
                 </>
               )}
               </div>
             </div>
           </motion.div>
+          <AnimatePresence>
+            {(meetingDialogOpen || reportDialogOpen) && (
+              <motion.div
+                className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/70 p-4"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={(event) => {
+                  if (event.target === event.currentTarget && !pendingAction) {
+                    setMeetingDialogOpen(false);
+                    setReportDialogOpen(false);
+                  }
+                }}
+              >
+                {meetingDialogOpen ? (
+                  <motion.form
+                    className="w-full max-w-md rounded-xl border border-white/15 bg-[#111318] p-6 text-white shadow-2xl"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="meeting-request-title"
+                    onSubmit={handleMeetingSubmit}
+                    initial={{ scale: 0.96, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.96, opacity: 0 }}
+                  >
+                    <h2 id="meeting-request-title" className="mb-4 text-lg font-semibold">Organize a Meeting</h2>
+                    <label className="mb-3 block text-sm">
+                      Preferred time
+                      <input
+                        type="datetime-local"
+                        required
+                        value={meetingPreferredTime}
+                        onChange={(event) => setMeetingPreferredTime(event.target.value)}
+                        className="mt-1 block w-full rounded-md border border-white/20 bg-black/30 p-2 text-white"
+                      />
+                    </label>
+                    <label className="mb-4 block text-sm">
+                      Message <span className="text-white/50">(optional)</span>
+                      <textarea
+                        value={meetingMessage}
+                        onChange={(event) => setMeetingMessage(event.target.value)}
+                        maxLength={2000}
+                        rows={3}
+                        className="mt-1 block w-full resize-y rounded-md border border-white/20 bg-black/30 p-2 text-white"
+                      />
+                    </label>
+                    {dialogError && <p role="alert" className="mb-3 text-sm text-red-300">{dialogError}</p>}
+                    <div className="flex justify-end gap-2">
+                      <button type="button" disabled={pendingAction !== null} onClick={() => setMeetingDialogOpen(false)}>
+                        Cancel
+                      </button>
+                      <button type="submit" disabled={pendingAction !== null}>
+                        {pendingAction === "meeting" ? "Sending..." : "Send request"}
+                      </button>
+                    </div>
+                  </motion.form>
+                ) : (
+                  <motion.form
+                    className="w-full max-w-md rounded-xl border border-white/15 bg-[#111318] p-6 text-white shadow-2xl"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="listing-report-title"
+                    onSubmit={handleReportSubmit}
+                    initial={{ scale: 0.96, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.96, opacity: 0 }}
+                  >
+                    <h2 id="listing-report-title" className="mb-4 text-lg font-semibold">Report this listing</h2>
+                    <label className="mb-4 block text-sm">
+                      Reason
+                      <textarea
+                        required
+                        minLength={3}
+                        maxLength={2000}
+                        rows={4}
+                        value={reportReason}
+                        onChange={(event) => setReportReason(event.target.value)}
+                        className="mt-1 block w-full resize-y rounded-md border border-white/20 bg-black/30 p-2 text-white"
+                      />
+                    </label>
+                    {dialogError && <p role="alert" className="mb-3 text-sm text-red-300">{dialogError}</p>}
+                    <div className="flex justify-end gap-2">
+                      <button type="button" disabled={pendingAction !== null} onClick={() => setReportDialogOpen(false)}>
+                        Cancel
+                      </button>
+                      <button type="submit" disabled={pendingAction !== null}>
+                        {pendingAction === "report" ? "Submitting..." : "Submit report"}
+                      </button>
+                    </div>
+                  </motion.form>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
       )}
     </AnimatePresence>

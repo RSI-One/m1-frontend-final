@@ -8,6 +8,8 @@ export interface UserProfileRead {
   bio: string | null;
   phone_number: string | null;
   user_id: string;
+  role?: string;
+  status?: string;
 }
 
 export interface UserProfileUpdate {

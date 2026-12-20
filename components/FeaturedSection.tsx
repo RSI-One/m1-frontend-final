@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { Jet } from "../lib/types";
 import { jets } from "../lib/data";
 import AssetCard from "./AssetCard";
@@ -35,30 +35,39 @@ export default function FeaturedSection({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isDemoData, setIsDemoData] = useState(false);
+  const requestId = useRef(0);
 
   // Load initial featured carousel
   const loadFeatured = useCallback(() => {
+    const currentRequestId = ++requestId.current;
     setLoading(true);
     setError(null);
-    getCarousels()
+    getCarousels({ min_year: minYear > 2010 ? minYear : undefined })
       .then((data) => {
-        setFeatured(data.featured && data.featured.length > 0 ? data.featured.map(toJet) : jets);
+        if (currentRequestId !== requestId.current) return;
+        const results = (data.featured || []).map(toJet);
+        setFeatured(results.length > 0 ? results : minYear > 2010 ? [] : jets);
         setIsDemoData(false);
         setError(null);
       })
       .catch((err) => {
+        if (currentRequestId !== requestId.current) return;
         console.error(err);
         setFeatured(jets);
         setIsDemoData(true);
         setError(null);
       })
       .finally(() => {
+        if (currentRequestId !== requestId.current) return;
         setLoading(false);
       });
-  }, []);
+  }, [minYear]);
 
   useEffect(() => {
     loadFeatured();
+    return () => {
+      requestId.current += 1;
+    };
   }, [loadFeatured]);
 
   // When search query is entered, perform smart search from backend

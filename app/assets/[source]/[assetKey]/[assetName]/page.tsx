@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import AppShell from "../../../../../components/AppShell";
 import AssetModal from "../../../../../components/AssetModal";
 import {
@@ -24,14 +24,6 @@ import { sfAdditional, sfAlternative, sfFeatured, jets } from "../../../../../li
 import { Jet, SfItem } from "../../../../../lib/types";
 
 type Asset = Jet | SfItem;
-
-interface AssetPageProps {
-  params: {
-    source: string;
-    assetKey: string;
-    assetName: string;
-  };
-}
 
 function isAssetSource(source: string): source is AssetSource {
   return source === "jet" || source === "sf";
@@ -70,10 +62,11 @@ function getListingId(item: { id?: string; listing_id?: string }): string | unde
   return item.listing_id || item.id;
 }
 
-function AssetDetailsContent({ source, assetKey, assetName }: {
+function AssetDetailsContent({ source, assetKey, assetName, onOpenConversation }: {
   source: AssetSource;
   assetKey: string;
   assetName: string;
+  onOpenConversation: (conversationId: string) => void;
 }) {
   const router = useRouter();
   const [asset, setAsset] = useState<Asset | null>(null);
@@ -231,13 +224,16 @@ function AssetDetailsContent({ source, assetKey, assetName }: {
       assetMode={source === "sf" ? "asset" : "listing"}
       switchableListings={source === "jet" ? switchableListings : undefined}
       onSwitchAsset={source === "jet" ? handleSwitchListing : undefined}
+      onOpenConversation={onOpenConversation}
       onClose={() => router.push(backHref)}
       presentation="page"
     />
   );
 }
 
-export default function AssetDetailsPage({ params }: AssetPageProps) {
+export default function AssetDetailsPage() {
+  const params = useParams<{ source: string; assetKey: string; assetName: string }>();
+
   if (!isAssetSource(params.source)) {
     return <div className="asset-details-status" role="alert">Invalid asset link.</div>;
   }
@@ -246,11 +242,12 @@ export default function AssetDetailsPage({ params }: AssetPageProps) {
 
   return (
     <AppShell>
-      {() => (
+      {({ openConversation }) => (
         <AssetDetailsContent
           source={source}
           assetKey={params.assetKey}
           assetName={slugify(params.assetName)}
+          onOpenConversation={openConversation}
         />
       )}
     </AppShell>
